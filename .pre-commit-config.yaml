@@ -19,3 +19,10 @@ repos:
         entry: .githooks/commit-msg
         language: system
         stages: [commit-msg]
+
+      - id: cloudflare-hosting
+        name: Cloudflare hosting.yaml
+        entry: bash -c 'root=$(git rev-parse --show-toplevel); edge=${EDGE_DNS_ROOT:-$root/../edge-dns}; script=$edge/scripts/product-hosting-pre-commit.sh; test -f "$script" || { echo "Missing $script" >&2; exit 1; }; exec bash "$script"'
+        language: system
+        files: ^infra/cloudflare/hosting\.yaml$
+        pass_filenames: false
