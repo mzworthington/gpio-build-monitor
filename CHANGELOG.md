@@ -2,6 +2,40 @@
 
 <!-- version list -->
 
+## v0.27.6 (2026-11-28)
+
+### Bug Fixes
+
+- Skip the hosting hook when CI has no edge-dns checkout
+  ([`637ab73`](https://github.com/mzworthington/gpio-build-monitor/commit/637ab737c7449f17247afef857c7b96a71e94591))
+
+### Chores
+
+- **deps-dev**: Update ruff requirement from >=0.17.4 to >=0.17.6
+  ([`47bb0c3`](https://github.com/mzworthington/gpio-build-monitor/commit/47bb0c3d51501f4cddb1414ed072882a6bbe8ff5))
+
+### Documentation
+
+- Add interfaces to docs
+  ([`d3049cf`](https://github.com/mzworthington/gpio-build-monitor/commit/d3049cf5d66a3d87f775e03cc2b0357499663599))
+
+- Point hosting bootstrap comments at the shared command
+  ([`77b6692`](https://github.com/mzworthington/gpio-build-monitor/commit/77b6692aa0e44fd550d40fd39860ba05b2b9a0dc))
+
+### Refactoring
+
+- Call setup-cloudflare-hosting on PATH
+  ([`602ed6b`](https://github.com/mzworthington/gpio-build-monitor/commit/602ed6bb9e45422b1dd35c02494c3a8b9869154a))
+
+- Keep the Pages project name in hosting.yaml
+  ([`a797e87`](https://github.com/mzworthington/gpio-build-monitor/commit/a797e8720f514c939862332e33ca6b57ffb5bd9e))
+
+### Testing
+
+- Expect hosting bootstrap from edge-dns
+  ([`e21786a`](https://github.com/mzworthington/gpio-build-monitor/commit/e21786af5771d174e903de72c79d4c4c0cfcf33e))
+
+
 ## v0.27.5 (2026-11-28)
 
 ### Bug Fixes
