@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.28.1 (2026-11-29)
+
+### Bug Fixes
+
+- **test**: Match sonarcloud requests by hostname
+  ([`176643f`](https://github.com/mzworthington/gpio-build-monitor/commit/176643f2ad6b64b78caa972772de190bd80ded61))
+
+
 ## v0.28.0 (2026-11-29)
 
 ### Chores
