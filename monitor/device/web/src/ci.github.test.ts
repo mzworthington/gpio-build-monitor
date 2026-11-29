@@ -421,6 +421,81 @@ describe('fetchAllBuilds GitHub', () => {
     ).toContain('tool_name=CodeQL');
   });
 
+  it('attaches open SonarCloud issues to the repo without changing CI status', async () => {
+    const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/actions/workflows')) {
+        return Response.json({ workflows: [{ id: 1001, state: 'active' }] });
+      }
+      if (url.includes('/actions/runs')) {
+        return Response.json({
+          workflow_runs: [
+            {
+              id: 1,
+              workflow_id: 1001,
+              name: 'CI',
+              html_url: 'https://example.com/ci',
+              created_at: '2020-01-02T00:00:00Z',
+              status: 'completed',
+              conclusion: 'success',
+              head_branch: 'main',
+            },
+          ],
+        });
+      }
+      if (url.includes('/dependabot/alerts') || url.includes('/code-scanning/alerts') || url.includes('/pulls')) {
+        return Response.json([]);
+      }
+      if (url.includes('sonarcloud.io/api/issues/search')) {
+        return Response.json({
+          paging: { pageIndex: 1, pageSize: 100, total: 1 },
+          issues: [
+            {
+              key: 'AYissue',
+              rule: 'shell:S7688',
+              severity: 'BLOCKER',
+              message: 'Use [[ instead of [',
+              status: 'OPEN',
+              project: 'mzworthington_awesome',
+            },
+          ],
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const builds = await fetchAllBuilds(
+      {
+        poll_in_seconds: 60,
+        integrations: [{ type: 'GITHUB', username: 'super-man', repo: 'awesome' }],
+      },
+      { githubToken: 'secret', sonarToken: 'sonar-token' },
+    );
+
+    expect(builds[0]?.status).toBe('PASS');
+    expect(builds[0]?.security?.sonar).toEqual({
+      count: 1,
+      url: 'https://sonarcloud.io/project/issues?id=mzworthington_awesome&resolved=false',
+      items: [
+        {
+          number: 0,
+          key: 'AYissue',
+          rule: 'shell:S7688',
+          title: 'Use [[ instead of [',
+          severity: 'critical',
+          url: 'https://sonarcloud.io/project/issues?id=mzworthington_awesome&open=AYissue',
+          state: 'OPEN',
+        },
+      ],
+    });
+    expect(builds[0]?.security?.count).toBe(1);
+    const sonarCall = fetchMock.mock.calls.find((call) => String(call[0]).includes('sonarcloud.io'));
+    expect(String(sonarCall?.[0])).toContain('projects=mzworthington_awesome');
+    expect(String(sonarCall?.[0])).toContain('resolved=false');
+    expect(new Headers(sonarCall?.[1]?.headers).get('Authorization')).toBe('Bearer sonar-token');
+  });
+
   it('omits security findings when GitHub forbids both alert APIs', async () => {
     const fetchMock = vi.fn(async (input: string | URL) => {
       const url = String(input);

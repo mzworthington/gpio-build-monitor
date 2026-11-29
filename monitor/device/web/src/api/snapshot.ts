@@ -193,7 +193,7 @@ export interface AgentPullRequestRef {
   draft: boolean;
 }
 
-export type AgentSecuritySource = 'vulnerabilities' | 'codeql';
+export type AgentSecuritySource = 'vulnerabilities' | 'codeql' | 'sonar';
 
 export interface AgentSecurityRef {
   repo: string;
@@ -248,7 +248,7 @@ interface AgentTiming {
   retry_after_seconds: number;
 }
 
-const SECURITY_SOURCES = ['vulnerabilities', 'codeql'] as const;
+const SECURITY_SOURCES = ['vulnerabilities', 'codeql', 'sonar'] as const;
 const IN_PROGRESS_STATUS = new Set<string>(['RUNNING', 'WAITING']);
 
 function agentTiming(payload: StatusPayload): AgentTiming {
@@ -298,6 +298,8 @@ function securityBucket(
       return security.vulnerabilities;
     case 'codeql':
       return security.codeql;
+    case 'sonar':
+      return security.sonar ?? { count: 0, url: '', items: [] };
     default: {
       const exhaustive: never = source;
       return exhaustive;

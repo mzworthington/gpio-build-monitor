@@ -50,6 +50,51 @@ describe('runAgentTool', () => {
 });
 
 describe('parseStatusPayload', () => {
+  it('keeps a SonarCloud issue on the repo status', () => {
+    const parsed = parseStatusPayload({
+      ...payload,
+      builds: [
+        {
+          repo: 'acme/web',
+          workflow: 'CI',
+          status: 'PASS',
+          url: 'https://example.com/1',
+          security: {
+            count: 1,
+            url: 'https://github.com/acme/web/security',
+            vulnerabilities: { count: 0, url: '', items: [] },
+            codeql: { count: 0, url: '', items: [] },
+            sonar: {
+              count: 1,
+              url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&resolved=false',
+              items: [
+                {
+                  number: 0,
+                  key: 'AYissue',
+                  rule: 'shell:S7688',
+                  title: 'Use [[ instead of [',
+                  severity: 'critical',
+                  url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&open=AYissue',
+                  state: 'OPEN',
+                },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    const result = runAgentTool(parsed, 'get_repo_status', 'acme/web');
+    expect(result.structuredContent.security).toEqual([
+      {
+        title: 'Use [[ instead of [',
+        severity: 'critical',
+        url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&open=AYissue',
+        state: 'OPEN',
+        source: 'sonar',
+      },
+    ]);
+  });
+
   it('accepts a hub snapshot and drops an unknown status', () => {
     expect(parseStatusPayload(payload)?.builds[0]?.workflow).toBe('CI');
     expect(parseStatusPayload({ ...payload, status: 'BROKEN' })).toBeNull();

@@ -39,6 +39,8 @@ export interface Env {
   MONITOR_CONFIG?: string;
   GITHUB_TOKEN?: string;
   CIRCLE_CI_TOKEN?: string;
+  SONARQUBE_TOKEN?: string;
+  SONARQUBE_ORG?: string;
   GITHUB_WEBHOOK_SECRET?: string;
   CIRCLE_CI_WEBHOOK_SECRET?: string;
   VAPID_PUBLIC_KEY?: string;
@@ -180,6 +182,8 @@ export class StatusHub implements DurableObject {
     const builds = await fetchAllBuilds(config, {
       githubToken: this.env.GITHUB_TOKEN,
       circleToken: this.env.CIRCLE_CI_TOKEN,
+      sonarToken: this.env.SONARQUBE_TOKEN,
+      sonarOrg: this.env.SONARQUBE_ORG,
     });
     const { status, is_running } = aggregate(builds);
     const previous = await this.state.storage.get<AggregateStatus>(LAST_STATUS_KEY);

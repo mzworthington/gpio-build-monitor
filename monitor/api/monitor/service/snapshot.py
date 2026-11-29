@@ -267,7 +267,7 @@ def _security_items(builds: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]
         if not isinstance(security, Mapping) or security.get("count") is None:
             continue
         rows: list[dict[str, Any]] = []
-        for source in ("vulnerabilities", "codeql"):
+        for source in ("vulnerabilities", "codeql", "sonar"):
             bucket = security.get(source)
             if not isinstance(bucket, Mapping):
                 continue

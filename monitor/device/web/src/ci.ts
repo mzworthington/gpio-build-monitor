@@ -26,6 +26,8 @@ export interface SecurityFinding {
   severity: string | null;
   url: string;
   state: string;
+  key?: string;
+  rule?: string;
 }
 
 export interface SecuritySource {
@@ -39,6 +41,7 @@ export interface SecurityFindings {
   url: string;
   vulnerabilities: SecuritySource;
   codeql: SecuritySource;
+  sonar?: SecuritySource;
 }
 
 export interface PullRequestItem {
@@ -79,6 +82,7 @@ export interface IntegrationConfig {
   username: string;
   repo: string;
   branch?: string;
+  sonarProjectKey?: string;
   excluded_workflows?: string[];
   excluded_workflow_patterns?: string[];
 }
@@ -810,8 +814,9 @@ async function fetchCircle(
 
 export async function fetchAllBuilds(
   config: MonitorConfig,
-  secrets: { githubToken?: string; circleToken?: string },
+  secrets: { githubToken?: string; circleToken?: string; sonarToken?: string; sonarOrg?: string },
 ): Promise<BuildDetail[]> {
+  const sonarByRepo = await fetchSonarByRepo(config, secrets.sonarToken, secrets.sonarOrg);
   const chunks = await Promise.all(
     config.integrations.map(async (integration) => {
       try {
@@ -841,7 +846,148 @@ export async function fetchAllBuilds(
       }
     }),
   );
-  return chunks.flat();
+  return chunks.flat().map((build) => attachSonar(build, sonarByRepo.get(build.repo)));
+}
+
+const SONAR_CLOUD = 'https://sonarcloud.io';
+const DEFAULT_SONAR_ORG = 'mzworthington';
+
+export function sonarProjectKey(repo: string, override?: string): string {
+  const explicit = override?.trim();
+  if (explicit) return explicit;
+  return `${DEFAULT_SONAR_ORG}_${repo}`;
+}
+
+function sonarSeverity(severity: string | undefined): string | null {
+  switch ((severity || '').toUpperCase()) {
+    case 'BLOCKER':
+    case 'CRITICAL':
+      return 'critical';
+    case 'HIGH':
+      return 'high';
+    case 'MAJOR':
+    case 'MEDIUM':
+      return 'medium';
+    case 'MINOR':
+    case 'LOW':
+    case 'INFO':
+      return 'low';
+    default:
+      return null;
+  }
+}
+
+function mapSonarIssue(issue: unknown, projectKey: string): SecurityFinding | null {
+  const row = asRecord(issue);
+  if (!row || typeof row.key !== 'string' || row.key.length === 0) return null;
+  if (row.project != null && row.project !== projectKey) return null;
+  const message = typeof row.message === 'string' && row.message.length > 0 ? row.message : row.key;
+  const rule = typeof row.rule === 'string' ? row.rule : undefined;
+  return {
+    number: 0,
+    key: row.key,
+    rule,
+    title: message,
+    severity: sonarSeverity(typeof row.severity === 'string' ? row.severity : undefined),
+    url: `${SONAR_CLOUD}/project/issues?id=${encodeURIComponent(projectKey)}&open=${encodeURIComponent(row.key)}`,
+    state: typeof row.status === 'string' ? row.status : 'OPEN',
+  };
+}
+
+function attachSonar(build: BuildDetail, source: SecuritySource | undefined): BuildDetail {
+  if (!source) return build;
+  const security = build.security;
+  if (!security) {
+    return {
+      ...build,
+      security: {
+        count: source.count,
+        url: source.url,
+        vulnerabilities: { count: 0, url: '', items: [] },
+        codeql: { count: 0, url: '', items: [] },
+        sonar: source,
+      },
+    };
+  }
+  return {
+    ...build,
+    security: {
+      ...security,
+      count: security.count + source.count,
+      sonar: source,
+    },
+  };
+}
+
+async function fetchSonarByRepo(
+  config: MonitorConfig,
+  token: string | undefined,
+  org: string | undefined,
+): Promise<Map<string, SecuritySource>> {
+  const found = new Map<string, SecuritySource>();
+  if (!token) return found;
+  const githubRepos = config.integrations.filter((item) => item.type === 'GITHUB');
+  if (githubRepos.length === 0) return found;
+  const keys = githubRepos.map((item) => ({
+    repo: `${item.username}/${item.repo}`,
+    projectKey: sonarProjectKey(item.repo, item.sonarProjectKey),
+  }));
+  const issues = await fetchSonarIssues(
+    keys.map((item) => item.projectKey),
+    token,
+    org?.trim() || DEFAULT_SONAR_ORG,
+  );
+  if (issues == null) return found;
+  for (const item of keys) {
+    const rows = issues.get(item.projectKey) ?? [];
+    found.set(item.repo, {
+      count: rows.length,
+      url: `${SONAR_CLOUD}/project/issues?id=${encodeURIComponent(item.projectKey)}&resolved=false`,
+      items: rows,
+    });
+  }
+  return found;
+}
+
+async function fetchSonarIssues(
+  projectKeys: string[],
+  token: string,
+  org: string,
+): Promise<Map<string, SecurityFinding[]> | null> {
+  const grouped = new Map<string, SecurityFinding[]>(projectKeys.map((key) => [key, []]));
+  let page = 1;
+  let total = 0;
+  let seen = 0;
+  while (page <= 5) {
+    const url = new URL(`${SONAR_CLOUD}/api/issues/search`);
+    url.searchParams.set('organization', org);
+    url.searchParams.set('projects', projectKeys.join(','));
+    url.searchParams.set('resolved', 'false');
+    url.searchParams.set('ps', '100');
+    url.searchParams.set('p', String(page));
+    let resp: Response;
+    try {
+      resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    } catch {
+      return page === 1 ? null : grouped;
+    }
+    if (!resp.ok) return page === 1 ? null : grouped;
+    const payload = asRecord(await resp.json());
+    const batch = Array.isArray(payload?.issues) ? payload.issues : [];
+    const paging = asRecord(payload?.paging);
+    total = typeof paging?.total === 'number' ? paging.total : batch.length;
+    for (const issue of batch) {
+      const row = asRecord(issue);
+      const projectKey = typeof row?.project === 'string' ? row.project : '';
+      const mapped = mapSonarIssue(issue, projectKey);
+      if (!mapped || !grouped.has(projectKey)) continue;
+      grouped.get(projectKey)?.push(mapped);
+    }
+    seen += batch.length;
+    if (batch.length === 0 || seen >= total) break;
+    page += 1;
+  }
+  return grouped;
 }
 
 export function parseMonitorConfig(raw: string | undefined): MonitorConfig {

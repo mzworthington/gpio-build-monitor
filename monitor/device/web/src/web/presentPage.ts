@@ -154,7 +154,7 @@ export function presentChrome(snapshot: {
   };
 }
 
-export type FindingSource = 'Dependabot' | 'CodeQL';
+export type FindingSource = 'Dependabot' | 'CodeQL' | 'Sonar';
 
 export type TaggedFinding = SecurityFinding & { source: FindingSource };
 
@@ -179,6 +179,7 @@ export function taggedSecurityItems(security: SecurityFindings | null | undefine
   return [
     ...security.vulnerabilities.items.map((item) => ({ ...item, source: 'Dependabot' as const })),
     ...security.codeql.items.map((item) => ({ ...item, source: 'CodeQL' as const })),
+    ...(security.sonar?.items ?? []).map((item) => ({ ...item, source: 'Sonar' as const })),
   ];
 }
 
@@ -266,12 +267,13 @@ export function openFindingKey(finding: {
   repo: string;
   source: string;
   number: number;
+  key?: string;
 }): string {
-  return `open-sec:${finding.repo}:${finding.source}:${finding.number}`;
+  return `open-sec:${finding.repo}:${finding.source}:${finding.key || finding.number}`;
 }
 
-export function repoFindingKey(finding: { source: string; number: number }): string {
-  return `sec:${finding.source}:${finding.number}`;
+export function repoFindingKey(finding: { source: string; number: number; key?: string }): string {
+  return `sec:${finding.source}:${finding.key || finding.number}`;
 }
 
 export function collectOpenFindings(repos: RepoSummary[]): OpenFindingGlance[] {

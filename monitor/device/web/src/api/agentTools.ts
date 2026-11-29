@@ -152,12 +152,15 @@ function pullItemFrom(value: unknown): NonNullable<BuildDetail['pull_requests']>
 function securityFrom(value: Record<string, unknown>): BuildDetail['security'] {
   const vulnerabilities = securitySourceFrom(value.vulnerabilities);
   const codeql = securitySourceFrom(value.codeql);
-  const count = typeof value.count === 'number' ? value.count : vulnerabilities.count + codeql.count;
+  const sonar = securitySourceFrom(value.sonar);
+  const count =
+    typeof value.count === 'number' ? value.count : vulnerabilities.count + codeql.count + sonar.count;
   return {
     count,
     url: typeof value.url === 'string' ? value.url : '',
     vulnerabilities,
     codeql,
+    sonar,
   };
 }
 
@@ -180,5 +183,7 @@ function securityItemFrom(
   }
   const state = typeof value.state === 'string' ? value.state : '';
   const severity = typeof value.severity === 'string' || value.severity === null ? value.severity : null;
-  return [{ number: value.number, title: value.title, url: value.url, state, severity }];
+  const key = typeof value.key === 'string' ? value.key : undefined;
+  const rule = typeof value.rule === 'string' ? value.rule : undefined;
+  return [{ number: value.number, title: value.title, url: value.url, state, severity, key, rule }];
 }

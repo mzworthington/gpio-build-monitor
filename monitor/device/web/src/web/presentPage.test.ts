@@ -188,6 +188,40 @@ describe('open glances', () => {
     ]);
   });
 
+  it('lists a SonarCloud issue with the other open findings', () => {
+    const withSonar = repos.map((entry) => {
+      if (entry.repo !== 'acme/web' || !entry.security) return entry;
+      return {
+        ...entry,
+        security: {
+          ...entry.security,
+          count: entry.security.count + 1,
+          sonar: {
+            count: 1,
+            url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&resolved=false',
+            items: [
+              {
+                number: 0,
+                key: 'AYissue',
+                rule: 'shell:S7688',
+                title: 'Use [[ instead of [',
+                severity: 'critical',
+                url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&open=AYissue',
+                state: 'OPEN',
+              },
+            ],
+          },
+        },
+      };
+    });
+    expect(collectOpenFindings(withSonar).map((item) => `${item.source}:${item.title}`)).toContain(
+      'Sonar:Use [[ instead of [',
+    );
+    expect(openFindingKey({ repo: 'acme/web', source: 'Sonar', number: 0, key: 'AYissue' })).toBe(
+      'open-sec:acme/web:Sonar:AYissue',
+    );
+  });
+
   it('colors chips by count and worst severity', () => {
     const ops = repos.find((entry) => entry.repo === 'acme/ops');
     const web = repos.find((entry) => entry.repo === 'acme/web');

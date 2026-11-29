@@ -681,6 +681,55 @@ class TestGithub:
         assert findings['codeql']['items'][0]['title'] == 'Path injection'
 
     @pytest.mark.asyncio
+    async def test_security_findings_attaches_open_sonar_issues(self, monkeypatch):
+        import aiohttp
+        monkeypatch.setenv('SONARQUBE_TOKEN', 'sonar-token')
+        with aioresponses() as mocked:
+            mocked.get(_DEPENDABOT_URL, payload=[], status=200)
+            mocked.get(_CODEQL_URL, payload=[], status=200)
+            mocked.get(
+                re.compile(r'https://sonarcloud\.io/api/issues/search(\?.*)?$'),
+                payload={
+                    'paging': {'pageIndex': 1, 'pageSize': 100, 'total': 1},
+                    'issues': [{
+                        'key': 'AYissue',
+                        'rule': 'shell:S7688',
+                        'severity': 'BLOCKER',
+                        'message': 'Use [[ instead of [',
+                        'status': 'OPEN',
+                        'project': 'mzworthington_awesome',
+                    }],
+                },
+                status=200,
+            )
+            action = GitHubAction(username='super-man', repo='awesome')
+            async with aiohttp.ClientSession() as session:
+                findings = await action.security_findings(session)
+        assert findings['count'] == 1
+        assert findings['sonar'] == {
+            'count': 1,
+            'url': 'https://sonarcloud.io/project/issues?id=mzworthington_awesome&resolved=false',
+            'items': [{
+                'number': 0,
+                'key': 'AYissue',
+                'rule': 'shell:S7688',
+                'title': 'Use [[ instead of [',
+                'severity': 'critical',
+                'url': 'https://sonarcloud.io/project/issues?id=mzworthington_awesome&open=AYissue',
+                'state': 'OPEN',
+            }],
+        }
+        sonar_request = next(
+            request
+            for (method, url), requests in mocked.requests.items()
+            if method == 'GET' and 'sonarcloud.io' in str(url)
+            for request in requests
+        )
+        assert sonar_request.kwargs['params']['projects'] == 'mzworthington_awesome'
+        assert sonar_request.kwargs['params']['resolved'] == 'false'
+        assert sonar_request.kwargs['headers']['Authorization'] == 'Bearer sonar-token'
+
+    @pytest.mark.asyncio
     async def test_security_findings_treats_missing_codeql_as_zero(self):
         import aiohttp
         with aioresponses() as m:

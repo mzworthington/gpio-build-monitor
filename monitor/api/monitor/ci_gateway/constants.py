@@ -2,7 +2,7 @@
 import logging
 from abc import ABC, abstractmethod
 from enum import Enum
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from aiohttp import ClientSession
 
@@ -13,6 +13,8 @@ class SecurityFinding(TypedDict):
     severity: str | None
     url: str
     state: str
+    key: NotRequired[str]
+    rule: NotRequired[str]
 
 
 class SecuritySource(TypedDict):
@@ -28,6 +30,7 @@ class SecurityFindings(TypedDict):
     url: str
     vulnerabilities: SecuritySource
     codeql: SecuritySource
+    sonar: NotRequired[SecuritySource]
 
 
 class PullRequestItem(TypedDict):

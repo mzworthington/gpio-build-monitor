@@ -123,6 +123,57 @@ def map_codeql_alert(alert: object) -> SecurityFinding | None:
     }
 
 
+_SONAR_CLOUD = "https://sonarcloud.io"
+_DEFAULT_SONAR_ORG = "mzworthington"
+
+
+def sonar_project_key(repo: str) -> str:
+    return f"{_DEFAULT_SONAR_ORG}_{repo}"
+
+
+def sonar_severity(severity: str | None) -> str | None:
+    match (severity or "").upper():
+        case "BLOCKER" | "CRITICAL":
+            return "critical"
+        case "HIGH":
+            return "high"
+        case "MAJOR" | "MEDIUM":
+            return "medium"
+        case "MINOR" | "LOW" | "INFO":
+            return "low"
+        case _:
+            return None
+
+
+def map_sonar_issue(issue: object, project_key: str) -> SecurityFinding | None:
+    if not isinstance(issue, dict):
+        return None
+    key = issue.get("key")
+    if not isinstance(key, str) or not key:
+        return None
+    project = issue.get("project")
+    if project is not None and project != project_key:
+        return None
+    message = issue.get("message")
+    title = message if isinstance(message, str) and message else key
+    rule = issue.get("rule")
+    status = issue.get("status")
+    mapped: SecurityFinding = {
+        "number": 0,
+        "key": key,
+        "title": title,
+        "severity": sonar_severity(issue.get("severity") if isinstance(issue.get("severity"), str) else None),
+        "url": (
+            f"{_SONAR_CLOUD}/project/issues?id={project_key}"
+            f"&open={key}"
+        ),
+        "state": status if isinstance(status, str) else "OPEN",
+    }
+    if isinstance(rule, str):
+        mapped["rule"] = rule
+    return mapped
+
+
 def map_pull_request(pull: object) -> PullRequestItem | None:
     if not isinstance(pull, dict):
         return None
@@ -568,12 +619,62 @@ class GitHubAction(IntegrationAdapter):
             return None
         if vuln_rows is None and codeql_rows is None:
             return None
-        return github_security_payload(
+        payload = github_security_payload(
             self.username,
             self.repo,
             vulnerabilities=_map_items(vuln_rows or [], map_dependabot_alert),
             codeql=_map_items(codeql_rows or [], map_codeql_alert),
         )
+        sonar_token = os.environ.get("SONARQUBE_TOKEN", "").strip()
+        if sonar_token:
+            sonar_items = await self._open_sonar_issues(session, sonar_token)
+            if sonar_items is not None:
+                project = sonar_project_key(self.repo)
+                payload["sonar"] = _security_source(
+                    f"{_SONAR_CLOUD}/project/issues?id={project}&resolved=false",
+                    sonar_items,
+                )
+                payload["count"] += len(sonar_items)
+        return payload
+
+    async def _open_sonar_issues(
+        self,
+        session: ClientSession,
+        token: str,
+    ) -> list[SecurityFinding] | None:
+        project = sonar_project_key(self.repo)
+        org = os.environ.get("SONARQUBE_ORG", _DEFAULT_SONAR_ORG).strip() or _DEFAULT_SONAR_ORG
+        try:
+            async with session.get(
+                f"{_SONAR_CLOUD}/api/issues/search",
+                params={
+                    "organization": org,
+                    "projects": project,
+                    "resolved": "false",
+                    "ps": "100",
+                },
+                headers={"Authorization": f"Bearer {token}"},
+            ) as response:
+                if response.status != 200:
+                    logging.warning(
+                        "SonarCloud issues unavailable for %s/%s (%s)",
+                        self.username,
+                        self.repo,
+                        response.status,
+                    )
+                    return None
+                body = await response.json()
+        except (ClientError, TimeoutError, ValueError):
+            logging.warning(
+                "SonarCloud issues unavailable for %s/%s",
+                self.username,
+                self.repo,
+            )
+            return None
+        issues = body.get("issues") if isinstance(body, dict) else None
+        if not isinstance(issues, list):
+            return None
+        return _map_items(issues, lambda issue: map_sonar_issue(issue, project))
 
     @staticmethod
     def map_result(latest) -> BuildStatus:
