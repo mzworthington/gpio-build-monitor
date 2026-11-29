@@ -8,6 +8,15 @@ import {
   runHasFailedJob,
 } from './ci';
 
+function hostnameIs(input: unknown, host: string): boolean {
+  try {
+    const name = new URL(String(input)).hostname;
+    return name === host || name.endsWith(`.${host}`);
+  } catch {
+    return false;
+  }
+}
+
 afterEach(() => {
   resetGithubPublicClient();
   vi.unstubAllGlobals();
@@ -490,7 +499,7 @@ describe('fetchAllBuilds GitHub', () => {
       ],
     });
     expect(builds[0]?.security?.count).toBe(1);
-    const sonarCall = fetchMock.mock.calls.find((call) => String(call[0]).includes('sonarcloud.io'));
+    const sonarCall = fetchMock.mock.calls.find((call) => hostnameIs(call[0], 'sonarcloud.io'));
     expect(String(sonarCall?.[0])).toContain('projects=mzworthington_awesome');
     expect(String(sonarCall?.[0])).toContain('resolved=false');
     expect(new Headers(sonarCall?.[1]?.headers).get('Authorization')).toBe('Bearer sonar-token');

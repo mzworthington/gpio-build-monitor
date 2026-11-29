@@ -4,6 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 from aioresponses import aioresponses
@@ -22,6 +23,12 @@ from monitor.ci_gateway.github import (
 )
 
 os.environ['GITHUB_TOKEN'] = 'secret'
+
+
+def _hostname_is(url: object, host: str) -> bool:
+    name = urlparse(str(url)).hostname or ''
+    return name == host or name.endswith('.' + host)
+
 
 _RUNS_URL = re.compile(
     r'https://api\.github\.com/repos/super-man/awesome/actions/runs(\?.*)?$'
@@ -722,7 +729,7 @@ class TestGithub:
         sonar_request = next(
             request
             for (method, url), requests in mocked.requests.items()
-            if method == 'GET' and 'sonarcloud.io' in str(url)
+            if method == 'GET' and _hostname_is(url, 'sonarcloud.io')
             for request in requests
         )
         assert sonar_request.kwargs['params']['projects'] == 'mzworthington_awesome'
