@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v0.28.0 (2026-11-29)
+
+### Chores
+
+- **deps**: Bump the npm-minor-patch group
+  ([`8478de0`](https://github.com/mzworthington/gpio-build-monitor/commit/8478de0018e7c611ec2238a83f13c6bde0d29a77))
+
+- **deps**: Bump the npm-minor-patch group
+  ([`e6718fa`](https://github.com/mzworthington/gpio-build-monitor/commit/e6718fa28bb56b6cf68330a66781e4d28174b5d1))
+
+- **deps**: Update pyyaml requirement from <7,>=6.0.3 to >=6.0.4,<7
+  ([`4d24335`](https://github.com/mzworthington/gpio-build-monitor/commit/4d24335db25cb1937ac76fc71df534e037066f53))
+
+### Features
+
+- **monitor**: Attach SonarCloud issues on the hub and the Worker
+  ([`3d43891`](https://github.com/mzworthington/gpio-build-monitor/commit/3d438913dc0b8231c56cea7e55ea50fedf5d8105))
+
+
 ## v0.27.6 (2026-11-28)
 
 ### Bug Fixes
