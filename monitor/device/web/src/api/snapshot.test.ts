@@ -308,6 +308,24 @@ describe('statusSnapshotResponse', () => {
     expect(body.fetching).toBe(false);
   });
 
+  it('lets the personal site read the public status snapshot', () => {
+    const allowed = statusSnapshotResponse(
+      new Request('https://monitor.example/status?view=agent', {
+        headers: { Origin: 'http://localhost:4000' },
+      }),
+      failPayload,
+    );
+    expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:4000');
+
+    const denied = statusSnapshotResponse(
+      new Request('https://monitor.example/status?view=agent', {
+        headers: { Origin: 'https://evil.example' },
+      }),
+      failPayload,
+    );
+    expect(denied.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
   it('returns an agent glance for view=agent', async () => {
     const response = statusSnapshotResponse(
       new Request('https://monitor.example/status?view=agent'),

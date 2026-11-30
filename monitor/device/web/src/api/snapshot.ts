@@ -421,14 +421,27 @@ export function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
   return offered.includes('*') || offered.includes(etag);
 }
 
+const STATUS_READ_ORIGINS = new Set([
+  'https://mzworthington.co.uk',
+  'https://www.mzworthington.co.uk',
+  'https://mzworthington.pages.dev',
+  'http://localhost:4000',
+  'http://127.0.0.1:4000',
+]);
+
 export function statusSnapshotResponse(request: Request, payload: StatusPayload): Response {
   const etag = snapshotEtag(payload);
   const seconds = sleepSeconds(payload.status, payload.is_running);
-  const headers = {
+  const headers: Record<string, string> = {
     'Cache-Control': 'no-store',
     ETag: etag,
     'Retry-After': String(seconds),
+    Vary: 'Origin',
   };
+  const origin = request.headers.get('Origin');
+  if (origin && STATUS_READ_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
   if (etagMatches(request.headers.get('If-None-Match'), etag)) {
     return new Response(null, { status: 304, headers });
   }
