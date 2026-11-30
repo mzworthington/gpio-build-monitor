@@ -188,4 +188,33 @@ describe('registerMonitor', () => {
     });
     expect(page.repoIsOpen('mzworthington/archlens')).toBe(false);
   });
+
+  it('opens the repo named by the location hash', () => {
+    const scope = globalThis as { location?: { hash: string } };
+    const previous = scope.location;
+    scope.location = { hash: '#mzworthington/archlens' };
+    const alpine = { data: vi.fn() };
+    registerMonitor(alpine);
+    const factory = alpine.data.mock.calls.at(-1)?.[1] as () => {
+      repoIsOpen: (repo: string) => boolean;
+    };
+    const page = factory();
+    expect(page.repoIsOpen('mzworthington/archlens')).toBe(true);
+    expect(page.repoIsOpen('mzworthington/waykit')).toBe(false);
+    scope.location = previous;
+  });
+
+  it('opens the repo named by a full url in the location hash', () => {
+    const scope = globalThis as { location?: { hash: string } };
+    const previous = scope.location;
+    scope.location = { hash: '#https://github.com/mzworthington/archlens' };
+    const alpine = { data: vi.fn() };
+    registerMonitor(alpine);
+    const factory = alpine.data.mock.calls.at(-1)?.[1] as () => {
+      repoIsOpen: (repo: string) => boolean;
+    };
+    const page = factory();
+    expect(page.repoIsOpen('mzworthington/archlens')).toBe(true);
+    scope.location = previous;
+  });
 });

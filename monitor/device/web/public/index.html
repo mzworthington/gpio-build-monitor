@@ -273,6 +273,7 @@
           <li class="repo-item" :style="'--delay:' + (index * 40) + 'ms'">
             <details
               class="repo-row"
+              :id="entry.repo"
               :class="repoRowClass(entry)"
               :open="repoIsOpen(entry.repo)"
               @toggle="rememberRepo(entry.repo, $el.open)"

@@ -50,6 +50,7 @@ export type MonitorPage = {
   issues: BuildDetail[];
   openTab: 'prs' | 'findings';
   expanded: Record<string, boolean>;
+  hashScrolled: boolean;
   applySnapshot: (snapshot: MonitorSnapshot) => MonitorPage;
   setConnection: (state: string, label: string) => MonitorPage;
   rememberRepo: (repo: string, open: boolean) => void;
@@ -81,6 +82,62 @@ export type MonitorPage = {
   lightClass: (name: keyof MonitorPage['lights']) => Record<string, boolean>;
 };
 
+function repoFromToken(value: string): string | null {
+  const text = value.trim();
+  if (!text) return null;
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      const url = new URL(text);
+      if (url.hash && url.hash !== '#') return repoFromToken(url.hash);
+      const host = url.hostname.replace(/^www\./, '');
+      if (host !== 'github.com') return null;
+      const [owner, name] = url.pathname.split('/').filter(Boolean);
+      if (!owner || !name) return null;
+      return `${owner}/${name}`;
+    } catch {
+      return null;
+    }
+  }
+  const raw = text.startsWith('#') ? text.slice(1) : text;
+  if (!raw) return null;
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  if (decoded !== raw || /^https?:\/\//i.test(decoded)) return repoFromToken(decoded);
+  if (!/^[^/\s]+\/[^/\s]+$/.test(decoded)) return null;
+  return decoded;
+}
+
+export function expandedFromHash(hash: string): Record<string, boolean> {
+  const repo = repoFromToken(hash);
+  if (!repo) return {};
+  return { [repo]: true };
+}
+
+function locationHash(): string {
+  const loc = (globalThis as { location?: { hash?: string } }).location;
+  return loc?.hash ?? '';
+}
+
+function revealHashedRepo(page: MonitorPage): void {
+  if (page.hashScrolled) return;
+  const selected = Object.keys(page.expanded).find((repo) => page.expanded[repo]);
+  if (!selected) return;
+  const doc = (globalThis as {
+    document?: {
+      getElementById: (id: string) => { scrollIntoView: (options: { block: string }) => void } | null;
+    };
+  }).document;
+  if (!doc) return;
+  page.hashScrolled = true;
+  setTimeout(() => {
+    doc.getElementById(selected)?.scrollIntoView({ block: 'nearest' });
+  }, 0);
+}
+
 const IDLE_LIGHTS: MonitorPage['lights'] = {
   blue: 'off',
   green: 'off',
@@ -101,7 +158,8 @@ export function registerMonitor(alpine: AlpineHost): void {
     repos: [],
     issues: [],
     openTab: 'prs',
-    expanded: {},
+    expanded: expandedFromHash(locationHash()),
+    hashScrolled: false,
     applySnapshot(this: MonitorPage, snapshot: MonitorSnapshot) {
       const ticker = (globalThis as { BuildMonitorTicker?: {
         setFetching?: (fetching: boolean) => void;
@@ -139,6 +197,7 @@ export function registerMonitor(alpine: AlpineHost): void {
         fetching: false,
         status: chrome.shown,
       });
+      revealHashedRepo(this);
       return this;
     },
     setConnection(this: MonitorPage, state: string, label: string) {
