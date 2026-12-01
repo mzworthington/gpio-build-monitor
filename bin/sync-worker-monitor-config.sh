@@ -37,7 +37,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 try:
     import yaml
-    from monitor.config import worker_monitor_config_from_raw
+    from monitor.worker_monitor_config import worker_monitor_config_from_raw
 except ImportError as exc:
     sys.stderr.write(
         "Need PyYAML (+ monitor on PYTHONPATH). Run bin/bootstrap or: pip install pyyaml\n"

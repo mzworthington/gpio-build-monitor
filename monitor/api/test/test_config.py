@@ -5,12 +5,8 @@ from pathlib import Path
 
 import pytest
 import yaml
-from monitor.config import (
-    ConfigError,
-    load_config,
-    validate_config,
-    worker_monitor_config_from_raw,
-)
+from monitor.config import ConfigError, load_config, validate_config
+from monitor.worker_monitor_config import worker_monitor_config_from_raw
 
 TRACKED_INTEGRATIONS = (
     Path(__file__).resolve().parents[1] / "monitor" / "integrations.yaml"
