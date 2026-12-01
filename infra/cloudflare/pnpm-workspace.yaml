@@ -13,6 +13,8 @@ overrides:
   brace-expansion@5: 5.0.12
   '@grpc/grpc-js': 1.14.5
   ip-address: '>=10.7.4'
+  # GHSA-ghv9-86vm-4v8m / CVE-2026-137199: Windows batch arg injection
+  cross-spawn: 7.1.2
   # @pulumi/pulumi still pins js-yaml 4.3.1; 4.3.2 counts empty merge
   # sources against maxTotalMergeKeys (GHSA-2883-xcg3-v3hh).
   js-yaml: 4.3.2
