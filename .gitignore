@@ -10,8 +10,6 @@ __pycache__/
 # Distribution / packaging
 .Python
 .vscode/
-monitor/integrations.yaml
-monitor/api/monitor/integrations.yaml
 monitor/logs/
 monitor/api/monitor/logs/
 .idea/

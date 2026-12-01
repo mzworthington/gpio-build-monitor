@@ -1,8 +1,68 @@
 #!/usr/bin/env python3
 
 
+from pathlib import Path
+
 import pytest
-from monitor.config import ConfigError, load_config, validate_config
+import yaml
+from monitor.config import (
+    ConfigError,
+    load_config,
+    validate_config,
+    worker_monitor_config_from_raw,
+)
+
+TRACKED_INTEGRATIONS = (
+    Path(__file__).resolve().parents[1] / "monitor" / "integrations.yaml"
+)
+
+
+def test_tracked_integrations_yaml_feeds_worker_monitor_config():
+    raw = yaml.safe_load(TRACKED_INTEGRATIONS.read_text(encoding="utf-8")) or {}
+    config = worker_monitor_config_from_raw(raw)
+    repos = {item["repo"] for item in config["integrations"]}
+
+    assert config["poll_in_seconds"] == 60
+    assert "thameslink-ticker" in repos
+    assert "gpio-build-monitor" in repos
+    assert "your-repo" not in repos
+
+
+def test_worker_monitor_config_from_raw_maps_github_integrations():
+    config = worker_monitor_config_from_raw(
+        {
+            "poll_in_seconds": 60,
+            "integrations": [
+                {
+                    "type": "GITHUB",
+                    "username": "mzworthington",
+                    "repo": "Thameslink-Ticker",
+                    "branch": "main",
+                },
+                {
+                    "type": "GITHUB",
+                    "username": "your-github-org",
+                    "repo": "your-repo",
+                    "branch": "main",
+                },
+                {"type": "CIRCLECI", "username": "org", "repo": "svc"},
+                "skip-me",
+            ],
+        }
+    )
+
+    assert config == {
+        "poll_in_seconds": 60,
+        "integrations": [
+            {
+                "type": "GITHUB",
+                "username": "mzworthington",
+                "repo": "Thameslink-Ticker",
+                "branch": "main",
+            },
+            {"type": "CIRCLECI", "username": "org", "repo": "svc"},
+        ],
+    }
 
 
 def test_validate_config_accepts_valid_config(tmp_path):

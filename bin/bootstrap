@@ -17,8 +17,8 @@ if [[ ! -x "$PYTHON" ]]; then
 fi
 
 if [[ ! -f monitor/api/monitor/integrations.yaml ]]; then
-  cp monitor/api/monitor/integrations.example.yaml monitor/api/monitor/integrations.yaml
-  echo "Created monitor/api/monitor/integrations.yaml from integrations.example.yaml"
+  echo "error: missing monitor/api/monitor/integrations.yaml (tracked source of truth)." >&2
+  exit 1
 fi
 
 "$PYTHON" -m venv .venv

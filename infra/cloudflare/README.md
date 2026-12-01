@@ -19,7 +19,7 @@ This stack owns the **Worker custom domain**. Zone lifecycle stays in
 | `PagesProject` | Direct-upload Pages project (`*.pages.dev`) |
 | `ObservatoryScheduledTest` | Synthetic Speed test per hostname |
 
-The public UI ships with `wrangler deploy` from [`monitor/device/web/`](../../monitor/device/web/) (`pnpm deploy:api`, or the `deploy-api` job in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) on `main`). Put `MONITOR_CONFIG` and `GITHUB_TOKEN` on the Worker. Leave `PYTHON_API_ORIGIN` empty in production so StatusHub is the hub.
+The public UI ships with `wrangler deploy` from [`monitor/device/web/`](../../monitor/device/web/) (`pnpm deploy:api`, or the `deploy-api` job in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) on `main`). CI uploads `MONITOR_CONFIG` from [`monitor/api/monitor/integrations.yaml`](../../monitor/api/monitor/integrations.yaml). Put `GITHUB_TOKEN` on the Worker. Leave `PYTHON_API_ORIGIN` empty in production so StatusHub is the hub.
 
 Config accepts `workerName` / `workerHostnames` or the older
 `pagesProjectName` / `pagesHostnames` keys (same values).

@@ -9,13 +9,12 @@
 
 ```shell
 bin/bootstrap
-cp monitor/api/monitor/integrations.example.yaml monitor/api/monitor/integrations.yaml   # skipped if bootstrap already created it
-# edit monitor/api/monitor/integrations.yaml and export tokens
+# edit monitor/api/monitor/integrations.yaml when adding repos, then export tokens
 monitor check-config
 bin/serve
 ```
 
-`bin/bootstrap` installs Python via mise (if available), creates `.venv`, installs the package in editable mode with dev dependencies, and copies `monitor/api/monitor/integrations.example.yaml` to `monitor/api/monitor/integrations.yaml` when that file does not exist.
+`bin/bootstrap` installs Python via mise (if available), creates `.venv`, installs the package in editable mode with dev dependencies, and requires the tracked `monitor/api/monitor/integrations.yaml`.
 
 `bin/serve` is a full local setup. It loads `.env` if present, then:
 

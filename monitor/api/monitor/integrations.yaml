@@ -1,0 +1,56 @@
+poll_in_seconds: 60
+outputs:
+  gpio: true
+  websocket:
+    enabled: true
+    host: "127.0.0.1"
+    port: 8080
+webhooks:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8081
+integrations:
+  - repo: edge-dns
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: mzworthington
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: waykit
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: react-cloudflare-template
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: archlens
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: steerco
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: gpio-build-monitor
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: RoMini
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  - repo: thameslink-ticker
+    type: GITHUB
+    username: mzworthington
+    branch: main
+  # - repo: dotfiles
+  #   type: GITHUB
+  #   username: mzworthington
+  #   branch: main
+  # - repo: setup
+  #   type: GITHUB
+  #   username: mzworthington
+  #   branch: main

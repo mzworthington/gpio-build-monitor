@@ -38,7 +38,7 @@ def _resolve_log_level(log_level: str) -> int:
 @cli_app.command()
 def run(
     conf: Path = typer.Option(
-        Path("monitor/integrations.yaml"),
+        Path("monitor/api/monitor/integrations.yaml"),
         "--conf",
         "-c",
         help="Integration configuration file",
@@ -65,7 +65,7 @@ def run(
 @cli_app.command("check-config")
 def check_config(
     conf: Path = typer.Option(
-        Path("monitor/integrations.yaml"),
+        Path("monitor/api/monitor/integrations.yaml"),
         "--conf",
         "-c",
         help="Integration configuration file",

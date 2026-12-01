@@ -114,7 +114,7 @@ sequenceDiagram
 
 ### Web (Worker)
 
-The Worker serves the Alpine UI and StatusHub. `pnpm deploy:api` builds `public/monitor.js` then deploys. CI does the same on `main`. Put `MONITOR_CONFIG` and `GITHUB_TOKEN` on the Worker (`bin/sync-worker-monitor-config.sh`, `bin/sync-worker-github-token.sh`).
+The Worker serves the Alpine UI and StatusHub. `pnpm deploy:api` builds `public/monitor.js` then deploys. CI does the same on `main`, and syncs `MONITOR_CONFIG` from `monitor/api/monitor/integrations.yaml`. Put `GITHUB_TOKEN` on the Worker (`bin/sync-worker-github-token.sh`); re-run `bin/sync-worker-monitor-config.sh` locally when you need an immediate config push.
 
 ```shell
 cd monitor/device/web && pnpm install && pnpm deploy:api
@@ -171,8 +171,7 @@ On a dev machine, GPIO is mocked automatically. On the Pi, the follower uses rea
 git clone https://github.com/mzworthington/gpio-build-monitor.git
 cd gpio-build-monitor
 bin/bootstrap
-cp monitor/api/monitor/integrations.example.yaml monitor/api/monitor/integrations.yaml
-# edit integrations.yaml, export GITHUB_TOKEN / CIRCLE_CI_TOKEN (or put them in .env)
+# edit monitor/api/monitor/integrations.yaml when adding repos; export GITHUB_TOKEN / CIRCLE_CI_TOKEN (or put them in .env)
 monitor check-config
 bin/serve
 # Python hub + Alpine: http://127.0.0.1:8080/

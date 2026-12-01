@@ -1,10 +1,6 @@
 # Configuration
 
-`monitor/api/monitor/integrations.yaml` is local to your machine and gitignored. Start from the example:
-
-```shell
-cp monitor/api/monitor/integrations.example.yaml monitor/api/monitor/integrations.yaml
-```
+`monitor/api/monitor/integrations.yaml` is the tracked source of truth for local hub setup and the live Worker `MONITOR_CONFIG` (CI syncs it on deploy via `bin/sync-worker-monitor-config.sh`). `integrations.example.yaml` remains a template for forks.
 
 ## Example
 
