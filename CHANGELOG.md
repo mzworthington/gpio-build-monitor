@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.29.1 (2026-12-01)
+
+### Bug Fixes
+
+- **monitor**: Sync MONITOR_CONFIG without hub aiohttp import
+  ([`dece54c`](https://github.com/mzworthington/gpio-build-monitor/commit/dece54c096310e3ff1bae21cd7c2974c1fa95725))
+
+
 ## v0.29.0 (2026-12-01)
 
 ### Bug Fixes
