@@ -2,6 +2,23 @@
 
 <!-- version list -->
 
+## v0.29.0 (2026-12-01)
+
+### Bug Fixes
+
+- Let the personal site read the public status snapshot
+  ([#98](https://github.com/mzworthington/gpio-build-monitor/pull/98),
+  [`d8fc41b`](https://github.com/mzworthington/gpio-build-monitor/commit/d8fc41b1aba81f83b41a1d3bea28b365c40f651c))
+
+### Features
+
+- **monitor**: Enhance repo handling with location hash and update test commands
+  ([`f3b38ab`](https://github.com/mzworthington/gpio-build-monitor/commit/f3b38abfa8322332d9d1d98d38c13fd0dd5b4597))
+
+- **monitor**: Track integrations.yaml and sync MONITOR_CONFIG on deploy
+  ([`f8ca77a`](https://github.com/mzworthington/gpio-build-monitor/commit/f8ca77ade979030896a4d376103553a8421adfe8))
+
+
 ## v0.28.1 (2026-11-29)
 
 ### Bug Fixes
