@@ -217,4 +217,17 @@ describe('registerMonitor', () => {
     expect(page.repoIsOpen('mzworthington/archlens')).toBe(true);
     scope.location = previous;
   });
+
+  it('exposes siteUrl for repo site links', () => {
+    const alpine = { data: vi.fn() };
+    registerMonitor(alpine);
+    const factory = alpine.data.mock.calls.at(-1)?.[1] as () => {
+      siteUrl: (site?: string) => string;
+    };
+    const page = factory();
+    expect(page.siteUrl('thameslink-ticker.mzworthington.co.uk/api')).toBe(
+      'https://thameslink-ticker.mzworthington.co.uk/api',
+    );
+    expect(page.siteUrl(undefined)).toBe('');
+  });
 });

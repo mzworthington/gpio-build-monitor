@@ -27,7 +27,7 @@ import {
 import type { PushMessage } from '@block65/webcrypto-web-push';
 import { handleBuildMonitorMcp, isMcpPath } from './api/mcp';
 import { posthogConfigResponse } from './api/posthogConfig';
-import { statusSnapshotResponse } from './api/snapshot';
+import { statusSnapshotResponse, withRepoMeta } from './api/snapshot';
 import { statusHubInternalPath } from './api/statusHubRoutes';
 import { isPythonApiPath, pythonApiUrl } from './api/pythonApi';
 import { handleWebhook } from './api/webhooks';
@@ -85,7 +85,7 @@ export class StatusHub implements DurableObject {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       this.state.acceptWebSocket(server);
-      server.send(JSON.stringify(this.payload));
+      server.send(JSON.stringify(withRepoMeta(this.payload, parseMonitorConfig(this.env.MONITOR_CONFIG))));
       // Avoid a fetch flash on every connect/reconnect; alarm owns the cadence.
       if (this.isStale()) {
         this.state.waitUntil(this.refresh());
@@ -291,7 +291,7 @@ export class StatusHub implements DurableObject {
   }
 
   private broadcast(): void {
-    const message = JSON.stringify(this.payload);
+    const message = JSON.stringify(withRepoMeta(this.payload, parseMonitorConfig(this.env.MONITOR_CONFIG)));
     for (const ws of this.state.getWebSockets()) {
       try {
         ws.send(message);

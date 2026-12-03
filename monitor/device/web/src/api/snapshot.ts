@@ -1,5 +1,7 @@
 import {
   aggregate,
+  repoMetaByRepo,
+  statusLabel,
   type AggregateStatus,
   type BuildDetail,
   type MonitorConfig,
@@ -273,59 +275,34 @@ function agentTiming(payload: StatusPayload): AgentTiming {
   };
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  PASS: 'Passing',
-  FAIL: 'Needs attention',
-  CONNECTION_ERROR: 'Unreachable',
-  APPROVAL: 'Needs approval',
-  WAITING: 'Waiting',
-  RUNNING: 'Running',
-  UNKNOWN: 'Unknown',
-  NONE: 'Idle',
-};
-
 function repoDisplayName(repo: string): string {
   const slash = repo.indexOf('/');
   return slash === -1 ? repo : repo.slice(slash + 1);
 }
 
-interface IntegrationMeta {
-  label?: string;
-  site?: string;
-  order: number;
-}
-
-function integrationMetaByRepo(config?: MonitorConfig): Map<string, IntegrationMeta> {
-  const byRepo = new Map<string, IntegrationMeta>();
-  if (!config) return byRepo;
-  config.integrations.forEach((item, index) => {
-    const key = `${item.username}/${item.repo}`;
-    if (byRepo.has(key)) return;
-    byRepo.set(key, {
-      label: item.label?.trim() || undefined,
-      site: item.site?.trim() || undefined,
-      order: index,
-    });
-  });
-  return byRepo;
+export function withRepoMeta(payload: StatusPayload, config?: MonitorConfig): StatusPayload {
+  const repoMeta = repoMetaByRepo(config);
+  if (Object.keys(repoMeta).length === 0) return payload;
+  return { ...payload, repo_meta: repoMeta };
 }
 
 export function agentPayload(payload: StatusPayload, config?: MonitorConfig): AgentSnapshot {
   const timing = agentTiming(payload);
-  const metaByRepo = integrationMetaByRepo(config);
+  const metaByRepo = repoMetaByRepo(config);
+  const hasMeta = Object.keys(metaByRepo).length > 0;
   const repos: AgentRepoGlance[] = repoGlances(payload.builds).map((row) => {
-    const meta = metaByRepo.get(row.repo);
+    const meta = metaByRepo[row.repo];
     return {
       ...row,
       label: meta?.label || repoDisplayName(row.repo),
-      status_label: STATUS_LABELS[row.status] ?? 'Unknown',
+      status_label: statusLabel(row.status),
       ...(meta?.site ? { site: meta.site } : {}),
     };
   });
-  if (metaByRepo.size > 0) {
+  if (hasMeta) {
     repos.sort((a, b) => {
-      const aOrder = metaByRepo.get(a.repo)?.order ?? Number.MAX_SAFE_INTEGER;
-      const bOrder = metaByRepo.get(b.repo)?.order ?? Number.MAX_SAFE_INTEGER;
+      const aOrder = metaByRepo[a.repo]?.order ?? Number.MAX_SAFE_INTEGER;
+      const bOrder = metaByRepo[b.repo]?.order ?? Number.MAX_SAFE_INTEGER;
       if (aOrder !== bOrder) return aOrder - bOrder;
       return a.repo.localeCompare(b.repo);
     });
@@ -546,7 +523,10 @@ function snapshotBody(
     case 'agent':
       return repo ? agentRepoPayload(payload, repo) : agentPayload(payload, config);
     case 'full':
-      return { ...payload, sleep_seconds: sleepSeconds(payload.status, payload.is_running) };
+      return {
+        ...withRepoMeta(payload, config),
+        sleep_seconds: sleepSeconds(payload.status, payload.is_running),
+      };
     default: {
       const exhaustive: never = view;
       return exhaustive;

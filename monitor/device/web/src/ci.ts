@@ -66,6 +66,12 @@ export interface BuildDetail {
   security?: SecurityFindings | null;
 }
 
+export interface RepoMeta {
+  label?: string;
+  site?: string;
+  order?: number;
+}
+
 export interface StatusPayload {
   type: 'status';
   fetching: boolean;
@@ -75,6 +81,38 @@ export interface StatusPayload {
   poll_in_seconds: number;
   last_checked_at: number | null;
   next_check_at: number | null;
+  repo_meta?: Record<string, RepoMeta>;
+}
+
+export const STATUS_LABELS: Record<string, string> = {
+  PASS: 'Passing',
+  FAIL: 'Needs attention',
+  CONNECTION_ERROR: 'Unreachable',
+  APPROVAL: 'Needs approval',
+  WAITING: 'Waiting',
+  RUNNING: 'Running',
+  UNKNOWN: 'Unknown',
+  NONE: 'Idle',
+};
+
+export function statusLabel(status: string): string {
+  return STATUS_LABELS[status] ?? 'Unknown';
+}
+
+export function repoMetaByRepo(config?: MonitorConfig): Record<string, RepoMeta> {
+  const byRepo: Record<string, RepoMeta> = {};
+  if (!config) return byRepo;
+  config.integrations.forEach((item, index) => {
+    const key = `${item.username}/${item.repo}`;
+    if (key in byRepo) return;
+    const meta: RepoMeta = { order: index };
+    const label = item.label?.trim();
+    const site = item.site?.trim();
+    if (label) meta.label = label;
+    if (site) meta.site = site;
+    byRepo[key] = meta;
+  });
+  return byRepo;
 }
 
 export interface IntegrationConfig {

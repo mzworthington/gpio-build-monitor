@@ -1,4 +1,4 @@
-import type { BuildDetail, PullRequestItem, SecurityFinding } from '../ci';
+import { statusLabel, type BuildDetail, type PullRequestItem, type RepoMeta, type SecurityFinding } from '../ci';
 import {
   collectOpenFindings,
   collectOpenPulls,
@@ -12,6 +12,7 @@ import {
   pullCardClass,
   pullRowClass,
   securityChipClass,
+  siteUrl,
   splitRepo,
   summarizeRepos,
   taggedSecurityItems,
@@ -33,6 +34,7 @@ export type MonitorSnapshot = {
   is_running: boolean;
   fetching: boolean;
   builds: ShownBuild[];
+  repo_meta?: Record<string, RepoMeta>;
   poll_in_seconds?: number;
   last_checked_at?: number | null;
   next_check_at?: number | null;
@@ -184,7 +186,7 @@ export function registerMonitor(alpine: AlpineHost): void {
       this.summary = chrome.summary;
       this.lights = chrome.lights;
       this.issues = chrome.issues;
-      this.repos = summarizeRepos(snapshot.builds as BuildDetail[]);
+      this.repos = summarizeRepos(snapshot.builds as BuildDetail[], snapshot.repo_meta);
       const pulls = collectOpenPulls(this.repos);
       const findings = collectOpenFindings(this.repos);
       if (this.openTab === 'prs' && pulls.length === 0 && findings.length > 0) {
@@ -216,6 +218,12 @@ export function registerMonitor(alpine: AlpineHost): void {
     },
     repoName(repo: string) {
       return splitRepo(repo).name;
+    },
+    statusLabel(status: string) {
+      return statusLabel(status);
+    },
+    siteUrl(site?: string) {
+      return siteUrl(site);
     },
     workflowMeta(entry: RepoSummary) {
       const count = entry.workflow_count;

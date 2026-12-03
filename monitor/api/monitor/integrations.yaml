@@ -51,18 +51,18 @@ integrations:
     username: mzworthington
     branch: main
     label: Edge DNS
-    site: mzworthington.co.uk
   - repo: mzworthington
     type: GITHUB
     username: mzworthington
     branch: main
-    label: mzworthington
+    label: Personal Site
     site: mzworthington.co.uk
   - repo: thameslink-ticker
     type: GITHUB
     username: mzworthington
     branch: main
     label: Thameslink ticker
+    site: thameslink-ticker.mzworthington.co.uk/api
   # - repo: dotfiles
   #   type: GITHUB
   #   username: mzworthington

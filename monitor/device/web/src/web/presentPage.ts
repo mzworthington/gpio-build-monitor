@@ -1,9 +1,11 @@
-import type {
-  BuildDetail,
-  PullRequestItem,
-  PullRequests,
-  SecurityFinding,
-  SecurityFindings,
+import {
+  statusLabel,
+  type BuildDetail,
+  type PullRequestItem,
+  type PullRequests,
+  type RepoMeta,
+  type SecurityFinding,
+  type SecurityFindings,
 } from '../ci';
 import { shownStatus } from './shownStatus';
 
@@ -13,7 +15,10 @@ export type RepoSummary = {
   repo: string;
   org: string;
   name: string;
+  label: string;
+  site?: string;
   status: string;
+  status_label: string;
   workflow_count: number;
   is_running: boolean;
   url: string;
@@ -34,7 +39,20 @@ export function splitRepo(repo: string): { org: string; name: string } {
   };
 }
 
-export function summarizeRepos(builds: BuildDetail[] | undefined): RepoSummary[] {
+export function siteUrl(site?: string): string {
+  const trimmed = typeof site === 'string' ? site.trim() : '';
+  if (!trimmed || /\s/.test(trimmed)) return '';
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return trimmed;
+  }
+  if (!trimmed.includes('.')) return '';
+  return `https://${trimmed}`;
+}
+
+export function summarizeRepos(
+  builds: BuildDetail[] | undefined,
+  repoMeta?: Record<string, RepoMeta>,
+): RepoSummary[] {
   const byRepo = new Map<string, BuildDetail[]>();
   (builds || []).forEach((build) => {
     const key = build.repo || 'unknown repo';
@@ -46,7 +64,7 @@ export function summarizeRepos(builds: BuildDetail[] | undefined): RepoSummary[]
     }
   });
 
-  return [...byRepo.entries()]
+  const rows = [...byRepo.entries()]
     .map(([repo, repoBuilds]) => {
       const settled = repoBuilds.filter((build) => !IN_PROGRESS.has(build.status));
       let status = 'NONE';
@@ -71,11 +89,15 @@ export function summarizeRepos(builds: BuildDetail[] | undefined): RepoSummary[]
         String(a.workflow || '').localeCompare(String(b.workflow || '')),
       );
       const { org, name } = splitRepo(repo);
+      const meta = repoMeta?.[repo];
       return {
         repo,
         org,
         name,
+        label: meta?.label || name,
+        ...(meta?.site ? { site: meta.site } : {}),
         status,
+        status_label: statusLabel(status),
         workflow_count: repoBuilds.length,
         is_running,
         url: repo.includes('/') ? `https://github.com/${repo}` : '',
@@ -83,8 +105,15 @@ export function summarizeRepos(builds: BuildDetail[] | undefined): RepoSummary[]
         security: repoBuilds.find((build) => build.security != null)?.security ?? null,
         workflows,
       };
-    })
-    .sort((a, b) => a.repo.localeCompare(b.repo));
+    });
+
+  rows.sort((a, b) => {
+    const aOrder = repoMeta?.[a.repo]?.order ?? Number.MAX_SAFE_INTEGER;
+    const bOrder = repoMeta?.[b.repo]?.order ?? Number.MAX_SAFE_INTEGER;
+    if (aOrder !== bOrder) return aOrder - bOrder;
+    return a.repo.localeCompare(b.repo);
+  });
+  return rows;
 }
 
 const ATTENTION = new Set(['FAIL', 'CONNECTION_ERROR', 'APPROVAL', 'UNKNOWN']);

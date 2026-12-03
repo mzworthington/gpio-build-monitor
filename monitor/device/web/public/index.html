@@ -147,7 +147,7 @@
                 <span class="issue-name" x-text="repoName(issue.repo)"></span>
               </span>
               <span class="issue-workflow" x-text="issue.workflow"></span>
-              <span class="issue-status" x-text="issue.status"></span>
+              <span class="issue-status" x-text="statusLabel(issue.status)"></span>
             </a>
             <template x-if="!issue.url">
               <span>
@@ -156,7 +156,7 @@
                   <span class="issue-name" x-text="repoName(issue.repo)"></span>
                 </span>
                 <span class="issue-workflow" x-text="issue.workflow"></span>
-                <span class="issue-status" x-text="issue.status"></span>
+                <span class="issue-status" x-text="statusLabel(issue.status)"></span>
               </span>
             </template>
           </li>
@@ -280,10 +280,7 @@
             >
               <summary class="repo-summary">
                 <span class="repo-chevron" aria-hidden="true"></span>
-                <span class="repo-name">
-                  <span class="issue-org" x-show="entry.org" x-text="entry.org"></span>
-                  <span class="issue-name" x-text="entry.name"></span>
-                </span>
+                <span class="repo-name" x-text="entry.label"></span>
                 <span class="repo-meta" x-text="workflowMeta(entry)"></span>
                 <span class="repo-glances">
                   <a
@@ -311,7 +308,7 @@
                     @click.stop
                   ></a>
                 </span>
-                <span class="repo-status" x-text="entry.status"></span>
+                <span class="repo-status" x-text="entry.status_label"></span>
                 <a
                   class="repo-external"
                   x-show="entry.url"
@@ -324,6 +321,26 @@
                 >↗</a>
               </summary>
               <div class="repo-details">
+              <p class="repo-source">
+                <a
+                  x-show="entry.url"
+                  :href="entry.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  x-text="entry.repo"
+                ></a>
+                <span x-show="!entry.url" x-text="entry.repo"></span>
+              </p>
+              <p class="repo-site" x-show="entry.site">
+                <a
+                  x-show="siteUrl(entry.site)"
+                  :href="siteUrl(entry.site)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  x-text="entry.site"
+                ></a>
+                <span x-show="!siteUrl(entry.site)" x-text="entry.site"></span>
+              </p>
               <div class="repo-section">
                 <p class="repo-section-label">Workflows</p>
                 <ul class="repo-workflows">
@@ -336,12 +353,12 @@
                       rel="noopener noreferrer"
                     >
                       <span class="workflow-name" x-text="workflow.workflow || '(unnamed)'"></span>
-                      <span class="workflow-status" x-text="workflow.status"></span>
+                      <span class="workflow-status" x-text="statusLabel(workflow.status)"></span>
                     </a>
                     <template x-if="!workflow.url">
                       <span>
                         <span class="workflow-name" x-text="workflow.workflow || '(unnamed)'"></span>
-                        <span class="workflow-status" x-text="workflow.status"></span>
+                        <span class="workflow-status" x-text="statusLabel(workflow.status)"></span>
                       </span>
                     </template>
                   </li>

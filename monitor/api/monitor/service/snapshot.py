@@ -227,6 +227,29 @@ def _repo_display_name(repo: str) -> str:
     return repo.rsplit("/", 1)[-1] if "/" in repo else repo
 
 
+def repo_meta_by_repo(
+    integrations: Sequence[Mapping[str, Any]] | None,
+) -> dict[str, dict[str, Any]]:
+    by_repo: dict[str, dict[str, Any]] = {}
+    for index, item in enumerate(integrations or ()):
+        username = str(item.get("username") or "").strip()
+        repo = str(item.get("repo") or "").strip()
+        if not username or not repo:
+            continue
+        key = f"{username}/{repo}"
+        if key in by_repo:
+            continue
+        meta: dict[str, Any] = {"order": index}
+        raw_label = item.get("label")
+        if isinstance(raw_label, str) and raw_label.strip():
+            meta["label"] = raw_label.strip()
+        raw_site = item.get("site")
+        if isinstance(raw_site, str) and raw_site.strip():
+            meta["site"] = raw_site.strip()
+        by_repo[key] = meta
+    return by_repo
+
+
 def _integration_meta_by_repo(
     integrations: Sequence[Mapping[str, Any]] | None,
 ) -> dict[str, tuple[int, str | None, str | None]]:

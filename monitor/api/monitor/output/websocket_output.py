@@ -19,6 +19,7 @@ from monitor.service.snapshot import (
     eink_payload,
     eink_repo_payload,
     etag_matches,
+    repo_meta_by_repo,
     sleep_seconds,
     snapshot_headers,
 )
@@ -153,7 +154,7 @@ class WebSocketStatusOutput:
         await self._broadcast(self._payload())
 
     def _payload(self) -> dict:
-        return {
+        payload: dict[str, Any] = {
             "type": "status",
             "fetching": self._fetching,
             "status": self._status.value,
@@ -164,6 +165,10 @@ class WebSocketStatusOutput:
             "next_check_at": self._next_check_at,
             "sleep_seconds": sleep_seconds(self._status, is_running=self._is_running),
         }
+        repo_meta = repo_meta_by_repo(self._integrations)
+        if repo_meta:
+            payload["repo_meta"] = repo_meta
+        return payload
 
     async def _status_handler(self, request: web.Request) -> web.Response:
         headers = snapshot_headers(

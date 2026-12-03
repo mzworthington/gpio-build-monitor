@@ -9,6 +9,7 @@ import {
   presentChrome,
   repoFindingKey,
   securityChipClass,
+  siteUrl,
   summarizeRepos,
 } from './presentPage';
 
@@ -266,5 +267,43 @@ describe('open glances', () => {
         codeql: { count: 0, url: 'https://github.com/acme/web/security/code-scanning', items: [] },
       }),
     ).toBe('chip chip-find-warm');
+  });
+
+  it('uses repo_meta labels, order, and human-readable status labels when present', () => {
+    const labeled = summarizeRepos(
+      [
+        { repo: 'acme/api', workflow: 'CI', status: 'PASS', url: 'https://example.com/1' },
+        { repo: 'acme/web', workflow: 'CI', status: 'FAIL', url: 'https://example.com/2' },
+      ],
+      {
+        'acme/web': { label: 'Acme Web', site: 'acme.dev', order: 0 },
+        'acme/api': { label: 'Acme API', order: 1 },
+      },
+    );
+    expect(labeled.map((entry) => entry.repo)).toEqual(['acme/web', 'acme/api']);
+    expect(labeled[0]).toMatchObject({
+      repo: 'acme/web',
+      label: 'Acme Web',
+      site: 'acme.dev',
+      status: 'FAIL',
+      status_label: 'Needs attention',
+    });
+    expect(labeled[1]).toMatchObject({
+      repo: 'acme/api',
+      label: 'Acme API',
+      status: 'PASS',
+      status_label: 'Passing',
+    });
+  });
+
+  it('normalizes configured site domains and paths to https links', () => {
+    expect(siteUrl(undefined)).toBe('');
+    expect(siteUrl('   ')).toBe('');
+    expect(siteUrl('not a host')).toBe('');
+    expect(siteUrl('archlens.dev')).toBe('https://archlens.dev');
+    expect(siteUrl('thameslink-ticker.mzworthington.co.uk/api')).toBe(
+      'https://thameslink-ticker.mzworthington.co.uk/api',
+    );
+    expect(siteUrl('https://romini.party')).toBe('https://romini.party');
   });
 });
