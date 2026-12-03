@@ -82,6 +82,8 @@ export interface IntegrationConfig {
   username: string;
   repo: string;
   branch?: string;
+  label?: string;
+  site?: string;
   sonarProjectKey?: string;
   excluded_workflows?: string[];
   excluded_workflow_patterns?: string[];

@@ -10,42 +10,59 @@ webhooks:
   host: "127.0.0.1"
   port: 8081
 integrations:
-  - repo: edge-dns
-    type: GITHUB
-    username: mzworthington
-    branch: main
-  - repo: mzworthington
-    type: GITHUB
-    username: mzworthington
-    branch: main
-  - repo: waykit
-    type: GITHUB
-    username: mzworthington
-    branch: main
-  - repo: react-cloudflare-template
-    type: GITHUB
-    username: mzworthington
-    branch: main
   - repo: archlens
     type: GITHUB
     username: mzworthington
     branch: main
+    label: ArchLens
+    site: archlens.dev
+  - repo: waykit
+    type: GITHUB
+    username: mzworthington
+    branch: main
+    label: Waykit
+    site: waykit.dev
   - repo: steerco
     type: GITHUB
     username: mzworthington
     branch: main
+    label: SteerCo
+    site: steerco.mzworthington.co.uk
   - repo: gpio-build-monitor
     type: GITHUB
     username: mzworthington
     branch: main
+    label: GPIO build monitor
+    site: monitor.mzworthington.co.uk
+  - repo: react-cloudflare-template
+    type: GITHUB
+    username: mzworthington
+    branch: main
+    label: React on Cloudflare
+    site: react-cloudflare-template.mzworthington.co.uk
   - repo: RoMini
     type: GITHUB
     username: mzworthington
     branch: main
+    label: RoMini
+    site: romini.party
+  - repo: edge-dns
+    type: GITHUB
+    username: mzworthington
+    branch: main
+    label: Edge DNS
+    site: mzworthington.co.uk
+  - repo: mzworthington
+    type: GITHUB
+    username: mzworthington
+    branch: main
+    label: mzworthington
+    site: mzworthington.co.uk
   - repo: thameslink-ticker
     type: GITHUB
     username: mzworthington
     branch: main
+    label: Thameslink ticker
   # - repo: dotfiles
   #   type: GITHUB
   #   username: mzworthington

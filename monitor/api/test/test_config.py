@@ -306,3 +306,31 @@ def test_validate_outputs_requires_websocket_enabled():
                 {"type": "GITHUB", "username": "org", "repo": "repo"},
             ],
         })
+
+
+def test_worker_monitor_config_preserves_label_and_site():
+    from monitor.worker_monitor_config import worker_monitor_config_from_raw
+
+    payload = worker_monitor_config_from_raw({
+        "poll_in_seconds": 60,
+        "integrations": [
+            {
+                "type": "GITHUB",
+                "username": "mzworthington",
+                "repo": "archlens",
+                "branch": "main",
+                "label": "ArchLens",
+                "site": "archlens.dev",
+            },
+        ],
+    })
+    assert payload["integrations"] == [
+        {
+            "type": "GITHUB",
+            "username": "mzworthington",
+            "repo": "archlens",
+            "branch": "main",
+            "label": "ArchLens",
+            "site": "archlens.dev",
+        }
+    ]

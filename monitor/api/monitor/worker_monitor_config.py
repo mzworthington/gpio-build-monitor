@@ -23,6 +23,10 @@ def worker_monitor_config_from_raw(raw: Any) -> dict[str, Any]:
         if username.startswith("your-") or repo.startswith("your-"):
             continue
         entry: dict[str, Any] = {"type": kind, "username": username, "repo": repo}
+        for optional_key in ("label", "site"):
+            raw_value = item.get(optional_key)
+            if isinstance(raw_value, str) and raw_value.strip():
+                entry[optional_key] = raw_value.strip()
         if kind == "GITHUB":
             branch = item.get("branch")
             if branch:

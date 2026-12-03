@@ -5,8 +5,9 @@ import json
 import logging
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from aiohttp import WSMsgType, web
 
@@ -27,11 +28,16 @@ from monitor.webhooks.server import register_webhook_routes
 WEB_DIR = Path(__file__).resolve().parents[3] / "device" / "web" / "public"
 
 
-def _snapshot_body(payload: dict, view: str | None, repo: str | None) -> dict:
+def _snapshot_body(
+    payload: dict,
+    view: str | None,
+    repo: str | None,
+    integrations: Sequence[Mapping[str, Any]] | None = None,
+) -> dict:
     if view == "eink":
         return eink_repo_payload(payload, repo) if repo else eink_payload(payload)
     if view == "agent":
-        return agent_repo_payload(payload, repo) if repo else agent_payload(payload)
+        return agent_repo_payload(payload, repo) if repo else agent_payload(payload, integrations)
     return payload
 
 
@@ -47,6 +53,7 @@ class WebSocketStatusOutput:
         cors_origins: Sequence[str] | None = None,
         webhook_signal: RefreshSignal | None = None,
         webhook_secrets: WebhookSecrets | None = None,
+        integrations: Sequence[Mapping[str, Any]] | None = None,
     ):
         self._host = host
         self._port = port
@@ -55,6 +62,7 @@ class WebSocketStatusOutput:
         self._cors_origins = tuple(cors_origins or ())
         self._webhook_signal = webhook_signal
         self._webhook_secrets = webhook_secrets
+        self._integrations = tuple(integrations or ())
         self._clients: set[web.WebSocketResponse] = set()
         self._fetching = False
         self._status = Result.NONE
@@ -169,7 +177,12 @@ class WebSocketStatusOutput:
         if etag_matches(request.headers.get("If-None-Match"), headers["ETag"]):
             return web.Response(status=304, headers=headers)
         payload = self._payload()
-        body = _snapshot_body(payload, request.query.get("view"), request.query.get("repo"))
+        body = _snapshot_body(
+            payload,
+            request.query.get("view"),
+            request.query.get("repo"),
+            self._integrations,
+        )
         return web.json_response(body, headers=headers)
 
     async def _vapid_public_key_handler(self, _request: web.Request) -> web.Response:

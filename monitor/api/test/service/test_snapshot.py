@@ -626,3 +626,33 @@ def test_agent_repo_payload_includes_workflow_urls_and_empty_unknown_repo():
     assert agent_repo_status(source, "missing/repo") is None
     assert agent_repo_payload(source, "missing/repo")["status"] == "NONE"
     assert agent_repo_payload(source, "missing/repo")["workflows"] == []
+
+
+def test_agent_payload_includes_labels_sites_and_config_order():
+    source: OverallStatus = {
+        "type": "status",
+        "fetching": False,
+        "status": "FAIL",
+        "is_running": True,
+        "builds": [
+            {"repo": "acme/api", "workflow": "CI", "status": "RUNNING", "url": "https://example.com/1"},
+            {"repo": "acme/web", "workflow": "CI", "status": "FAIL", "url": "https://example.com/2"},
+        ],
+        "poll_in_seconds": 30,
+        "last_checked_at": 100.0,
+        "next_check_at": 130.0,
+    }
+    glance = agent_payload(
+        source,
+        [
+            {"type": "GITHUB", "username": "acme", "repo": "web", "label": "Acme Web", "site": "acme.dev"},
+            {"type": "GITHUB", "username": "acme", "repo": "api", "label": "Acme API"},
+        ],
+    )
+    assert [row["repo"] for row in glance["repos"]] == ["acme/web", "acme/api"]
+    assert glance["repos"][0]["label"] == "Acme Web"
+    assert glance["repos"][0]["site"] == "acme.dev"
+    assert glance["repos"][0]["status_label"] == "Needs attention"
+    assert glance["repos"][1]["label"] == "Acme API"
+    assert glance["repos"][1]["status_label"] == "Running"
+    assert "site" not in glance["repos"][1]

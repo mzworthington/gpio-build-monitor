@@ -1,4 +1,10 @@
-import { aggregate, type AggregateStatus, type BuildDetail, type StatusPayload } from '../ci';
+import {
+  aggregate,
+  type AggregateStatus,
+  type BuildDetail,
+  type MonitorConfig,
+  type StatusPayload,
+} from '../ci';
 
 export const SLEEP_RUNNING_SECONDS = 120;
 export const SLEEP_ATTENTION_SECONDS = 180;
@@ -204,13 +210,19 @@ export interface AgentSecurityRef {
   source: AgentSecuritySource;
 }
 
+export interface AgentRepoGlance extends RepoGlance {
+  label: string;
+  status_label: string;
+  site?: string;
+}
+
 export interface AgentSnapshot {
   type: 'status';
   status: AggregateStatus;
   is_running: boolean;
   last_checked_at: number | null;
   retry_after_seconds: number;
-  repos: RepoGlance[];
+  repos: AgentRepoGlance[];
 }
 
 export interface AgentRepoSnapshot {
@@ -261,12 +273,67 @@ function agentTiming(payload: StatusPayload): AgentTiming {
   };
 }
 
-export function agentPayload(payload: StatusPayload): AgentSnapshot {
+const STATUS_LABELS: Record<string, string> = {
+  PASS: 'Passing',
+  FAIL: 'Needs attention',
+  CONNECTION_ERROR: 'Unreachable',
+  APPROVAL: 'Needs approval',
+  WAITING: 'Waiting',
+  RUNNING: 'Running',
+  UNKNOWN: 'Unknown',
+  NONE: 'Idle',
+};
+
+function repoDisplayName(repo: string): string {
+  const slash = repo.indexOf('/');
+  return slash === -1 ? repo : repo.slice(slash + 1);
+}
+
+interface IntegrationMeta {
+  label?: string;
+  site?: string;
+  order: number;
+}
+
+function integrationMetaByRepo(config?: MonitorConfig): Map<string, IntegrationMeta> {
+  const byRepo = new Map<string, IntegrationMeta>();
+  if (!config) return byRepo;
+  config.integrations.forEach((item, index) => {
+    const key = `${item.username}/${item.repo}`;
+    if (byRepo.has(key)) return;
+    byRepo.set(key, {
+      label: item.label?.trim() || undefined,
+      site: item.site?.trim() || undefined,
+      order: index,
+    });
+  });
+  return byRepo;
+}
+
+export function agentPayload(payload: StatusPayload, config?: MonitorConfig): AgentSnapshot {
   const timing = agentTiming(payload);
+  const metaByRepo = integrationMetaByRepo(config);
+  const repos: AgentRepoGlance[] = repoGlances(payload.builds).map((row) => {
+    const meta = metaByRepo.get(row.repo);
+    return {
+      ...row,
+      label: meta?.label || repoDisplayName(row.repo),
+      status_label: STATUS_LABELS[row.status] ?? 'Unknown',
+      ...(meta?.site ? { site: meta.site } : {}),
+    };
+  });
+  if (metaByRepo.size > 0) {
+    repos.sort((a, b) => {
+      const aOrder = metaByRepo.get(a.repo)?.order ?? Number.MAX_SAFE_INTEGER;
+      const bOrder = metaByRepo.get(b.repo)?.order ?? Number.MAX_SAFE_INTEGER;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return a.repo.localeCompare(b.repo);
+    });
+  }
   return {
     type: 'status',
     ...timing,
-    repos: repoGlances(payload.builds),
+    repos,
   };
 }
 
@@ -429,7 +496,11 @@ const STATUS_READ_ORIGINS = new Set([
   'http://127.0.0.1:4000',
 ]);
 
-export function statusSnapshotResponse(request: Request, payload: StatusPayload): Response {
+export function statusSnapshotResponse(
+  request: Request,
+  payload: StatusPayload,
+  config?: MonitorConfig,
+): Response {
   const etag = snapshotEtag(payload);
   const seconds = sleepSeconds(payload.status, payload.is_running);
   const headers: Record<string, string> = {
@@ -447,7 +518,12 @@ export function statusSnapshotResponse(request: Request, payload: StatusPayload)
   }
 
   const url = new URL(request.url);
-  const body = snapshotBody(snapshotView(url.searchParams.get('view')), payload, url.searchParams.get('repo'));
+  const body = snapshotBody(
+    snapshotView(url.searchParams.get('view')),
+    payload,
+    url.searchParams.get('repo'),
+    config,
+  );
   return Response.json(body, { headers });
 }
 
@@ -458,12 +534,17 @@ function snapshotView(value: string | null): SnapshotView {
   return 'full';
 }
 
-function snapshotBody(view: SnapshotView, payload: StatusPayload, repo: string | null): unknown {
+function snapshotBody(
+  view: SnapshotView,
+  payload: StatusPayload,
+  repo: string | null,
+  config?: MonitorConfig,
+): unknown {
   switch (view) {
     case 'eink':
       return repo ? einkRepoPayload(payload, repo) : einkPayload(payload);
     case 'agent':
-      return repo ? agentRepoPayload(payload, repo) : agentPayload(payload);
+      return repo ? agentRepoPayload(payload, repo) : agentPayload(payload, config);
     case 'full':
       return { ...payload, sleep_seconds: sleepSeconds(payload.status, payload.is_running) };
     default: {

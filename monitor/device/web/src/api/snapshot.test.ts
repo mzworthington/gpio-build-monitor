@@ -374,7 +374,38 @@ describe('agentPayload', () => {
     expect(glance.last_checked_at).toBe(100);
     expect(glance).not.toHaveProperty('builds');
     expect(glance.repos.map((row) => row.repo)).toEqual(['acme/api', 'acme/web']);
-    expect(glance.repos[1]).toMatchObject({ status: 'FAIL', workflow_count: 2, is_running: false });
+    expect(glance.repos[1]).toMatchObject({
+      status: 'FAIL',
+      status_label: 'Needs attention',
+      label: 'web',
+      workflow_count: 2,
+      is_running: false,
+    });
+  });
+
+  it('includes configured label, site, status_label, and integration order', () => {
+    const glance = agentPayload(failPayload, {
+      poll_in_seconds: 60,
+      integrations: [
+        { type: 'GITHUB', username: 'acme', repo: 'web', label: 'Acme Web', site: 'acme.dev' },
+        { type: 'GITHUB', username: 'acme', repo: 'api', label: 'Acme API' },
+      ],
+    });
+    expect(glance.repos.map((row) => row.repo)).toEqual(['acme/web', 'acme/api']);
+    expect(glance.repos[0]).toMatchObject({
+      repo: 'acme/web',
+      label: 'Acme Web',
+      site: 'acme.dev',
+      status: 'FAIL',
+      status_label: 'Needs attention',
+    });
+    expect(glance.repos[1]).toMatchObject({
+      repo: 'acme/api',
+      label: 'Acme API',
+      status: 'RUNNING',
+      status_label: 'Running',
+    });
+    expect(glance.repos[1]).not.toHaveProperty('site');
   });
 
   it('includes workflow urls, pull requests, and security for one repo', () => {

@@ -105,7 +105,7 @@ export class StatusHub implements DurableObject {
       if (this.isStale()) {
         this.state.waitUntil(this.refresh());
       }
-      return statusSnapshotResponse(request, this.payload);
+      return statusSnapshotResponse(request, this.payload, parseMonitorConfig(this.env.MONITOR_CONFIG));
     }
 
     if (url.pathname === '/push/subscribe' && request.method === 'POST') {

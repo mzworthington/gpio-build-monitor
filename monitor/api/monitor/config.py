@@ -18,6 +18,8 @@ class IntegrationConfig(TypedDict):
     type: str
     username: str
     repo: str
+    label: NotRequired[str]
+    site: NotRequired[str]
     excluded_workflows: NotRequired[list[str]]
     excluded_workflow_patterns: NotRequired[list[str]]
     branch: NotRequired[str]
@@ -231,6 +233,13 @@ def _validate_integration(raw: Any, index: int) -> IntegrationConfig:
     )
     if branch is not None:
         config["branch"] = branch
+    for optional_key in ("label", "site"):
+        raw_value = raw.get(optional_key)
+        if raw_value is None:
+            continue
+        if not isinstance(raw_value, str) or not raw_value.strip():
+            raise ConfigError(f"{prefix}.{optional_key} must be a non-empty string")
+        config[optional_key] = raw_value.strip()
     return config
 
 

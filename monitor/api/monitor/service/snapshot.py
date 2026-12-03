@@ -211,12 +211,72 @@ def _agent_timing(payload: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def agent_payload(payload: OverallStatus) -> dict[str, Any]:
+STATUS_LABELS: dict[str, str] = {
+    "PASS": "Passing",
+    "FAIL": "Needs attention",
+    "CONNECTION_ERROR": "Unreachable",
+    "APPROVAL": "Needs approval",
+    "WAITING": "Waiting",
+    "RUNNING": "Running",
+    "UNKNOWN": "Unknown",
+    "NONE": "Idle",
+}
+
+
+def _repo_display_name(repo: str) -> str:
+    return repo.rsplit("/", 1)[-1] if "/" in repo else repo
+
+
+def _integration_meta_by_repo(
+    integrations: Sequence[Mapping[str, Any]] | None,
+) -> dict[str, tuple[int, str | None, str | None]]:
+    by_repo: dict[str, tuple[int, str | None, str | None]] = {}
+    for index, item in enumerate(integrations or ()):
+        username = str(item.get("username") or "").strip()
+        repo = str(item.get("repo") or "").strip()
+        if not username or not repo:
+            continue
+        key = f"{username}/{repo}"
+        if key in by_repo:
+            continue
+        raw_label = item.get("label")
+        label = raw_label.strip() if isinstance(raw_label, str) and raw_label.strip() else None
+        raw_site = item.get("site")
+        site = raw_site.strip() if isinstance(raw_site, str) and raw_site.strip() else None
+        by_repo[key] = (index, label, site)
+    return by_repo
+
+
+def agent_payload(
+    payload: OverallStatus,
+    integrations: Sequence[Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Glance an agent can read without the UI build list."""
+    meta_by_repo = _integration_meta_by_repo(integrations)
+    repos = eink_repos(_details(payload), include_workflows=False)
+    enriched: list[dict[str, Any]] = []
+    for row in repos:
+        repo_key = row["repo"]
+        meta = meta_by_repo.get(repo_key)
+        item = {
+            **row,
+            "label": (meta[1] if meta and meta[1] else _repo_display_name(repo_key)),
+            "status_label": STATUS_LABELS.get(row["status"], "Unknown"),
+        }
+        if meta and meta[2]:
+            item["site"] = meta[2]
+        enriched.append(item)
+    if meta_by_repo:
+        enriched.sort(
+            key=lambda item: (
+                meta_by_repo[item["repo"]][0] if item["repo"] in meta_by_repo else len(meta_by_repo),
+                item["repo"],
+            )
+        )
     return {
         "type": "status",
         **_agent_timing(payload),
-        "repos": eink_repos(_details(payload), include_workflows=False),
+        "repos": enriched,
     }
 
 

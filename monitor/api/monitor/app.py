@@ -47,6 +47,7 @@ def build_status_outputs(
             cors_origins=websocket_cfg.get("cors_origins"),
             webhook_signal=webhook_signal if attach_webhooks else None,
             webhook_secrets=webhook_secrets if attach_webhooks else None,
+            integrations=config["integrations"],
         )
         adapters.append(websocket)
 

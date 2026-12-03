@@ -23,7 +23,9 @@ describe('runAgentTool', () => {
     expect(JSON.parse(result.content[0].text).repos).toEqual([
       {
         repo: 'acme/web',
+        label: 'web',
         status: 'FAIL',
+        status_label: 'Needs attention',
         workflow_count: 1,
         pr_count: 0,
         security_count: 0,
