@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v0.31.0 (2026-12-03)
+
+### Features
+
+- Bundle vulnerbilities across repos
+  ([`14f621a`](https://github.com/mzworthington/gpio-build-monitor/commit/14f621a5130c979a6030baacb6a8b57b30a09d49))
+
+- Update code monitor label
+  ([`f583f92`](https://github.com/mzworthington/gpio-build-monitor/commit/f583f9227aeee7fb53262b1af98bed294f819ab5))
+
+
 ## v0.30.1 (2026-12-03)
 
 ### Bug Fixes
