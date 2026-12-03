@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.30.1 (2026-12-03)
+
+### Bug Fixes
+
+- **build-status**: Omit detail line when site is not configured
+  ([`81f285d`](https://github.com/mzworthington/gpio-build-monitor/commit/81f285db8b45a41f3628e96d88e6d53c64c991ca))
+
+
 ## v0.30.0 (2026-12-03)
 
 ### Bug Fixes
