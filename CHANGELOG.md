@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v0.30.0 (2026-12-03)
+
+### Bug Fixes
+
+- **deps**: Bump cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m
+  ([#99](https://github.com/mzworthington/gpio-build-monitor/pull/99),
+  [`34b15f1`](https://github.com/mzworthington/gpio-build-monitor/commit/34b15f1176df061718603a7667f9133c884e14ad))
+
+### Features
+
+- Add labels to payloads
+  ([`f872321`](https://github.com/mzworthington/gpio-build-monitor/commit/f872321be5498c544af7be51bae9da34f13c3b12))
+
+
 ## v0.29.1 (2026-12-01)
 
 ### Bug Fixes
