@@ -32,7 +32,7 @@ integrations:
     type: GITHUB
     username: mzworthington
     branch: main
-    label: GPIO build monitor
+    label: Code Monitor
     site: monitor.mzworthington.co.uk
   - repo: react-cloudflare-template
     type: GITHUB
