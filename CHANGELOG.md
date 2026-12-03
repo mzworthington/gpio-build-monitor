@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.32.0 (2026-12-03)
+
+### Features
+
+- Add yusur to pipeline
+  ([`53ef1b2`](https://github.com/mzworthington/gpio-build-monitor/commit/53ef1b2f58e4ee8beb8c828d761fee96d7da8e56))
+
+
 ## v0.31.0 (2026-12-03)
 
 ### Features
