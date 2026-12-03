@@ -63,6 +63,12 @@ integrations:
     branch: main
     label: Thameslink ticker
     site: thameslink-ticker.mzworthington.co.uk/api
+  - repo: yusur
+    type: GITHUB
+    username: mzworthington
+    branch: main
+    label: Yusur
+    site: yusur.co.uk
   # - repo: dotfiles
   #   type: GITHUB
   #   username: mzworthington
