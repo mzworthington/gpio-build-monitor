@@ -1118,8 +1118,10 @@ a.chip:focus-visible {
   --accent: var(--muted);
 }
 
-.glance-card a,
-.glance-card:not(:has(a)) {
+.glance-card > a,
+.glance-card > div > a,
+.glance-card:not(.glance-card-group):not(:has(a)) > span,
+.glance-card:not(.glance-card-group):not(:has(a)) > div > span {
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
@@ -1133,13 +1135,70 @@ a.chip:focus-visible {
   text-decoration: none;
 }
 
-.glance-card a:hover {
+.glance-card > a:hover,
+.glance-card > div > a:hover {
   transform: translateX(2px);
 }
 
-.glance-card a:focus-visible {
+.glance-card > a:focus-visible,
+.glance-card > div > a:focus-visible,
+.finding-group-summary:focus-visible,
+.finding-group-item a:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--ring) 70%, white);
   outline-offset: 2px;
+}
+
+.finding-group-summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "chevron repo chip"
+    "chevron title chip";
+  gap: 0.15rem 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.8rem 0.9rem;
+  color: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.finding-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.finding-group-summary::marker {
+  content: "";
+}
+
+.finding-group[open] .repo-chevron {
+  transform: rotate(45deg);
+  border-color: var(--accent);
+}
+
+.finding-group-repos {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.15rem;
+}
+
+.finding-group-item a,
+.finding-group-static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem 0.45rem 2.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.finding-group-item a:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .glance-card .issue-repo {
@@ -1292,14 +1351,25 @@ a.chip:focus-visible {
     gap: 0.3rem;
   }
 
-  .glance-card a,
-  .glance-card:not(:has(a)) {
+  .glance-card > a,
+  .glance-card > div > a,
+  .glance-card:not(.glance-card-group):not(:has(a)) > span,
+  .glance-card:not(.glance-card-group):not(:has(a)) > div > span {
     grid-template-columns: 1fr;
     grid-template-areas:
       "repo"
       "title"
       "chip";
     gap: 0.28rem;
+  }
+
+  .finding-group-summary {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "chevron repo"
+      "chevron title"
+      "chevron chip";
+    gap: 0.28rem 0.65rem;
   }
 
   .glance-card .chip {

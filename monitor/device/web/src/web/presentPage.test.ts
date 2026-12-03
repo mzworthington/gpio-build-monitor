@@ -3,6 +3,7 @@ import {
   collectOpenFindings,
   collectOpenPulls,
   findingCardClass,
+  findingGroupRepoLabel,
   openFindingKey,
   openPullKey,
   prChipClass,
@@ -305,5 +306,96 @@ describe('open glances', () => {
       'https://thameslink-ticker.mzworthington.co.uk/api',
     );
     expect(siteUrl('https://romini.party')).toBe('https://romini.party');
+  });
+
+  it('merges identical vulnerabilities across repos and tracks each affected repo', () => {
+    const sharedTitle = 'Glob: `ignore` patterns lack the braceExpandMax limit applied to `pattern`';
+    const groupedRepos = summarizeRepos([
+      {
+        repo: 'mzworthington/waykit',
+        workflow: 'CI',
+        status: 'PASS',
+        url: 'https://example.com/waykit',
+        security: {
+          count: 3,
+          url: 'https://github.com/mzworthington/waykit/security',
+          vulnerabilities: {
+            count: 3,
+            url: 'https://github.com/mzworthington/waykit/security/dependabot',
+            items: [
+              {
+                number: 1,
+                title: sharedTitle,
+                severity: 'medium',
+                url: 'https://github.com/mzworthington/waykit/security/dependabot/1',
+                state: 'open',
+              },
+              {
+                number: 2,
+                title: sharedTitle,
+                severity: 'high',
+                url: 'https://github.com/mzworthington/waykit/security/dependabot/2',
+                state: 'open',
+              },
+              {
+                number: 3,
+                title: 'minimatch: Global pattern cache retains large expansions',
+                severity: 'medium',
+                url: 'https://github.com/mzworthington/waykit/security/dependabot/3',
+                state: 'open',
+              },
+            ],
+          },
+          codeql: { count: 0, url: '', items: [] },
+        },
+      },
+      {
+        repo: 'mzworthington/archlens',
+        workflow: 'CI',
+        status: 'PASS',
+        url: 'https://example.com/archlens',
+        security: {
+          count: 1,
+          url: 'https://github.com/mzworthington/archlens/security',
+          vulnerabilities: {
+            count: 1,
+            url: 'https://github.com/mzworthington/archlens/security/dependabot',
+            items: [
+              {
+                number: 5,
+                title: sharedTitle,
+                severity: 'medium',
+                url: 'https://github.com/mzworthington/archlens/security/dependabot/5',
+                state: 'open',
+              },
+            ],
+          },
+          codeql: { count: 0, url: '', items: [] },
+        },
+      },
+    ]);
+
+    const findings = collectOpenFindings(groupedRepos);
+    expect(findings).toHaveLength(2);
+
+    const shared = findings[0];
+    expect(shared.title).toBe(sharedTitle);
+    expect(shared.isGroup).toBe(true);
+    expect(shared.severity).toBe('high');
+    expect(shared.repoCount).toBe(2);
+    expect(shared.occurrences.map((item) => `${item.repo}#${item.number}`)).toEqual([
+      'mzworthington/archlens#5',
+      'mzworthington/waykit#1',
+      'mzworthington/waykit#2',
+    ]);
+    expect(findingGroupRepoLabel(shared)).toBe('2 repos (3 alerts)');
+    expect(findingCardClass(shared.severity, shared.isGroup)).toBe('glance-card finding-high glance-card-group');
+    expect(openFindingKey(shared)).toBe(`open-sec-group:Dependabot::${sharedTitle}`);
+
+    const single = findings[1];
+    expect(single.isGroup).toBe(false);
+    expect(single.repoCount).toBe(1);
+    expect(single.occurrences).toHaveLength(1);
+    expect(findingGroupRepoLabel({ repoCount: 1, occurrences: [{}, {}] })).toBe('2 alerts');
   });
 });

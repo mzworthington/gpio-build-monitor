@@ -193,10 +193,16 @@ export type OpenPullGlance = PullRequestItem & {
   name: string;
 };
 
-export type OpenFindingGlance = TaggedFinding & {
+export type OpenFindingOccurrence = TaggedFinding & {
   repo: string;
   org: string;
   name: string;
+};
+
+export type OpenFindingGlance = OpenFindingOccurrence & {
+  occurrences: OpenFindingOccurrence[];
+  repoCount: number;
+  isGroup: boolean;
 };
 
 const SEVERITY_RANK = ['critical', 'high', 'medium', 'low'] as const;
@@ -265,8 +271,8 @@ export function pullCardClass(draft: boolean): string {
   return draft ? 'glance-card pr-draft' : 'glance-card';
 }
 
-export function findingCardClass(severity: string | null | undefined): string {
-  return `glance-card finding-${normalizeSeverity(severity)}`;
+export function findingCardClass(severity: string | null | undefined, isGroup = false): string {
+  return `glance-card finding-${normalizeSeverity(severity)}${isGroup ? ' glance-card-group' : ''}`;
 }
 
 export function collectOpenPulls(repos: RepoSummary[]): OpenPullGlance[] {
@@ -297,30 +303,99 @@ export function openFindingKey(finding: {
   source: string;
   number: number;
   key?: string;
+  title?: string;
+  rule?: string;
+  isGroup?: boolean;
 }): string {
+  if (finding.isGroup && finding.title !== undefined) {
+    return `open-sec-group:${finding.source}:${finding.rule ?? ''}:${finding.title.trim()}`;
+  }
   return `open-sec:${finding.repo}:${finding.source}:${finding.key || finding.number}`;
+}
+
+export function findingGroupRepoLabel(finding: {
+  repoCount: number;
+  occurrences: unknown[];
+}): string {
+  const alertCount = finding.occurrences.length;
+  if (finding.repoCount <= 1) {
+    return `${alertCount} alert${alertCount === 1 ? '' : 's'}`;
+  }
+  if (alertCount > finding.repoCount) {
+    return `${finding.repoCount} repos (${alertCount} alerts)`;
+  }
+  return `${finding.repoCount} repos`;
 }
 
 export function repoFindingKey(finding: { source: string; number: number; key?: string }): string {
   return `sec:${finding.source}:${finding.key || finding.number}`;
 }
 
+function findingGroupKey(finding: { source: string; title: string; rule?: string }): string {
+  return `${finding.source}\0${finding.rule ?? ''}\0${finding.title.trim()}`;
+}
+
+function pickWorstSeverity(items: OpenFindingOccurrence[]): string | null {
+  return items.reduce<string | null>((worst, item, index) => {
+    if (index === 0) {
+      return item.severity;
+    }
+    return severityRank(item.severity) < severityRank(worst) ? item.severity : worst;
+  }, items[0]?.severity ?? null);
+}
+
 export function collectOpenFindings(repos: RepoSummary[]): OpenFindingGlance[] {
-  const glances: OpenFindingGlance[] = [];
+  const groups = new Map<string, OpenFindingOccurrence[]>();
   for (const entry of repos) {
     for (const item of taggedSecurityItems(entry.security)) {
-      glances.push({ ...item, repo: entry.repo, org: entry.org, name: entry.name });
+      const occurrence: OpenFindingOccurrence = {
+        ...item,
+        repo: entry.repo,
+        org: entry.org,
+        name: entry.name,
+      };
+      const key = findingGroupKey(occurrence);
+      const bucket = groups.get(key);
+      if (bucket) {
+        bucket.push(occurrence);
+      } else {
+        groups.set(key, [occurrence]);
+      }
     }
   }
+
+  const glances: OpenFindingGlance[] = [];
+  for (const occurrences of groups.values()) {
+    occurrences.sort((a, b) => {
+      const repo = a.repo.localeCompare(b.repo);
+      if (repo !== 0) {
+        return repo;
+      }
+      return a.number - b.number;
+    });
+    const first = occurrences[0];
+    const repoCount = new Set(occurrences.map((item) => item.repo)).size;
+    glances.push({
+      ...first,
+      severity: pickWorstSeverity(occurrences),
+      occurrences,
+      repoCount,
+      isGroup: occurrences.length > 1,
+    });
+  }
+
   return glances.sort((a, b) => {
     const rank = severityRank(a.severity) - severityRank(b.severity);
     if (rank !== 0) {
       return rank;
     }
-    const repo = a.repo.localeCompare(b.repo);
-    if (repo !== 0) {
-      return repo;
+    if (b.repoCount !== a.repoCount) {
+      return b.repoCount - a.repoCount;
     }
-    return a.title.localeCompare(b.title);
+    const title = a.title.localeCompare(b.title);
+    if (title !== 0) {
+      return title;
+    }
+    return a.repo.localeCompare(b.repo);
   });
 }

@@ -3,6 +3,7 @@ import {
   collectOpenFindings,
   collectOpenPulls,
   findingCardClass,
+  findingGroupRepoLabel,
   findingRowClass,
   openFindingKey,
   openPullKey,
@@ -69,14 +70,23 @@ export type MonitorPage = {
   openPulls: () => OpenPullGlance[];
   openFindings: () => OpenFindingGlance[];
   openPullKey: (pull: { repo: string; number: number }) => string;
-  openFindingKey: (finding: { repo: string; source: string; number: number; key?: string }) => string;
+  openFindingKey: (finding: {
+    repo: string;
+    source: string;
+    number: number;
+    key?: string;
+    title?: string;
+    rule?: string;
+    isGroup?: boolean;
+  }) => string;
+  findingGroupRepoLabel: (finding: { repoCount: number; occurrences: unknown[] }) => string;
   repoFindingKey: (finding: { source: string; number: number; key?: string }) => string;
   openCount: () => number;
   openLabel: () => string;
   pullRowClass: (draft: boolean) => string;
   findingRowClass: (severity: string | null) => string;
   pullCardClass: (draft: boolean) => string;
-  findingCardClass: (severity: string | null) => string;
+  findingCardClass: (severity: string | null, isGroup?: boolean) => string;
   itemStatus: (kind: 'pr' | 'security', item: PullRequestItem | SecurityFinding) => string;
   repoRowClass: (entry: RepoSummary) => string;
   workflowRowClass: (workflow: BuildDetail) => string;
@@ -261,6 +271,7 @@ export function registerMonitor(alpine: AlpineHost): void {
     },
     openPullKey,
     openFindingKey,
+    findingGroupRepoLabel,
     repoFindingKey,
     openCount(this: MonitorPage) {
       return this.openPulls().length + this.openFindings().length;

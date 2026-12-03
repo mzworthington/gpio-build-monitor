@@ -231,31 +231,75 @@
         x-show="openFindings().length && (openTab === 'findings' || !openPulls().length)"
       >
         <template x-for="finding in openFindings()" :key="openFindingKey(finding)">
-          <li :class="findingCardClass(finding.severity)">
-            <a
-              x-show="finding.url"
-              :href="finding.url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="issue-repo">
-                <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
-                <span class="issue-name" x-text="finding.name"></span>
-                <span class="issue-org" x-text="' · ' + finding.source"></span>
-              </span>
-              <span class="glance-title" x-text="finding.title"></span>
-              <span class="chip" x-text="itemStatus('security', finding)"></span>
-            </a>
-            <template x-if="!finding.url">
-              <span>
-                <span class="issue-repo">
-                  <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
-                  <span class="issue-name" x-text="finding.name"></span>
-                  <span class="issue-org" x-text="' · ' + finding.source"></span>
-                </span>
-                <span class="glance-title" x-text="finding.title"></span>
-                <span class="chip" x-text="itemStatus('security', finding)"></span>
-              </span>
+          <li :class="findingCardClass(finding.severity, finding.isGroup)">
+            <template x-if="finding.isGroup">
+              <details class="finding-group">
+                <summary class="finding-group-summary">
+                  <span class="repo-chevron" aria-hidden="true"></span>
+                  <span class="issue-repo">
+                    <span class="issue-name" x-text="findingGroupRepoLabel(finding)"></span>
+                    <span class="issue-org" x-text="' · ' + finding.source"></span>
+                  </span>
+                  <span class="glance-title" x-text="finding.title"></span>
+                  <span class="chip" x-text="itemStatus('security', finding)"></span>
+                </summary>
+                <ul class="finding-group-repos">
+                  <template x-for="item in finding.occurrences" :key="openFindingKey(item)">
+                    <li class="finding-group-item">
+                      <a
+                        x-show="item.url"
+                        :href="item.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span class="issue-repo">
+                          <span class="issue-org" x-show="item.org" x-text="item.org"></span>
+                          <span class="issue-name" x-text="item.name"></span>
+                        </span>
+                        <span class="chip" x-text="itemStatus('security', item)"></span>
+                      </a>
+                      <template x-if="!item.url">
+                        <span class="finding-group-static">
+                          <span class="issue-repo">
+                            <span class="issue-org" x-show="item.org" x-text="item.org"></span>
+                            <span class="issue-name" x-text="item.name"></span>
+                          </span>
+                          <span class="chip" x-text="itemStatus('security', item)"></span>
+                        </span>
+                      </template>
+                    </li>
+                  </template>
+                </ul>
+              </details>
+            </template>
+            <template x-if="!finding.isGroup">
+              <div>
+                <a
+                  x-show="finding.url"
+                  :href="finding.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="issue-repo">
+                    <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
+                    <span class="issue-name" x-text="finding.name"></span>
+                    <span class="issue-org" x-text="' · ' + finding.source"></span>
+                  </span>
+                  <span class="glance-title" x-text="finding.title"></span>
+                  <span class="chip" x-text="itemStatus('security', finding)"></span>
+                </a>
+                <template x-if="!finding.url">
+                  <span>
+                    <span class="issue-repo">
+                      <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
+                      <span class="issue-name" x-text="finding.name"></span>
+                      <span class="issue-org" x-text="' · ' + finding.source"></span>
+                    </span>
+                    <span class="glance-title" x-text="finding.title"></span>
+                    <span class="chip" x-text="itemStatus('security', finding)"></span>
+                  </span>
+                </template>
+              </div>
             </template>
           </li>
         </template>
