@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.32.1 (2026-12-05)
+
+### Bug Fixes
+
+- **deps**: Bump filelock to >=4.3.3 to resolve Dependabot alerts
+  ([`059bac3`](https://github.com/mzworthington/gpio-build-monitor/commit/059bac346a31f552169d35bebf410f67d122b705))
+
+### Continuous Integration
+
+- **webhooks**: Deploy GITHUB_WEBHOOK_SECRET and add sync script
+  ([`4e0a4e7`](https://github.com/mzworthington/gpio-build-monitor/commit/4e0a4e7dbc6659d279792e566dcaac1df4dcc595))
+
+
 ## v0.32.0 (2026-12-03)
 
 ### Features
