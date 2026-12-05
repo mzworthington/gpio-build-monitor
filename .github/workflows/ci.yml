@@ -120,9 +120,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-account.outputs.id }}
           PYTHON_API_ORIGIN: ${{ vars.PYTHON_API_ORIGIN }}
           SONARQUBE_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          GITHUB_WEBHOOK_SECRET: ${{ secrets.GH_WEBHOOK_SECRET }}
         run: |
           if [ -n "$SONARQUBE_TOKEN" ]; then
             printf '%s' "$SONARQUBE_TOKEN" | pnpm exec wrangler secret put SONARQUBE_TOKEN
+          fi
+          if [ -n "$GITHUB_WEBHOOK_SECRET" ]; then
+            printf '%s' "$GITHUB_WEBHOOK_SECRET" | pnpm exec wrangler secret put GITHUB_WEBHOOK_SECRET
           fi
           pnpm exec wrangler deploy --var PYTHON_API_ORIGIN:${PYTHON_API_ORIGIN}
 
