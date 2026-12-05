@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -48,9 +47,10 @@ def parse_github_repos(config_path: Path) -> list[str]:
                 items.append(cur)
             cur = {}
             line = line[2:].strip()
-        match = re.match(r"^([A-Za-z0-9_]+):\s*(.+)$", line)
-        if match:
-            cur[match.group(1)] = match.group(2).strip().strip("'\"")
+        key, sep, value = line.partition(":")
+        stripped_value = value.strip().strip("'\"")
+        if sep and key and stripped_value and all(ch.isalnum() or ch == "_" for ch in key):
+            cur[key] = stripped_value
     if cur:
         items.append(cur)
 
@@ -143,7 +143,8 @@ def main() -> int:
         return 1
 
     if args.dry_run:
-        print(f"(dry-run) Monitor repo secret target: {monitor_repo} (skip={args.skip_gh_secret})")
+        if not args.skip_gh_secret:
+            print(f"(dry-run) Monitor repo target: {monitor_repo}")
         print(f"(dry-run) Webhook URL: {webhook_url}")
         for slug in repos:
             print(f"(dry-run) Repo: {slug}")
