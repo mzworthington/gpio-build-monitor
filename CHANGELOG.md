@@ -2,6 +2,23 @@
 
 <!-- version list -->
 
+## v0.32.2 (2026-12-06)
+
+### Bug Fixes
+
+- **deps**: Bump filelock to >=4.3.3 to resolve Dependabot alerts
+  ([`ae5d3be`](https://github.com/mzworthington/gpio-build-monitor/commit/ae5d3bea1c0c6622e764c71ea8de180448ee248d))
+
+### Chores
+
+- Remove duplicate script
+  ([`63dd6f1`](https://github.com/mzworthington/gpio-build-monitor/commit/63dd6f18c2bdfa2bdad2a8ade806ff63da9bb9cf))
+
+- **deps**: Update typer requirement from >=0.29.2 to >=0.29.3
+  ([#101](https://github.com/mzworthington/gpio-build-monitor/pull/101),
+  [`a94c6e5`](https://github.com/mzworthington/gpio-build-monitor/commit/a94c6e5e25afd308c07473d37d0c4b111ab73425))
+
+
 ## v0.32.1 (2026-12-05)
 
 ### Bug Fixes
