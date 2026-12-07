@@ -128,7 +128,7 @@ def _roll_up_repo(builds: Sequence[Mapping[str, Any]]) -> tuple[str, bool]:
         status = "UNKNOWN"
     else:
         status = "NONE"
-    if status == "NONE" and is_running:
+    if status in ("NONE", "PASS") and is_running:
         has_running = any(str(build.get("status")) == "RUNNING" for build in builds)
         has_waiting = any(str(build.get("status")) == "WAITING" for build in builds)
         status = "WAITING" if has_waiting and not has_running else "RUNNING"

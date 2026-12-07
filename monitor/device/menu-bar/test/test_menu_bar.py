@@ -307,3 +307,67 @@ def test_last_valid_payload_keeps_builds_when_next_is_empty():
     assert "CI" in text
     assert kept["status"] == "FAIL"
 
+
+def test_plugin_output_colors_repo_yellow_when_in_progress_with_passing_workflows():
+    text = plugin_output(
+        {
+            "status": "PASS",
+            "is_running": True,
+            "fetching": False,
+            "builds": [
+                {
+                    "repo": "mzworthington/archlens",
+                    "workflow": "CI & Deployment Pipeline",
+                    "status": "WAITING",
+                    "url": "https://github.com/mzworthington/archlens/actions/1",
+                },
+                {
+                    "repo": "mzworthington/archlens",
+                    "workflow": "CodeQL Analysis",
+                    "status": "PASS",
+                    "url": "https://github.com/mzworthington/archlens/actions/2",
+                },
+                {
+                    "repo": "mzworthington/edge-dns",
+                    "workflow": "CI",
+                    "status": "RUNNING",
+                    "url": "https://github.com/mzworthington/edge-dns/actions/3",
+                },
+                {
+                    "repo": "mzworthington/edge-dns",
+                    "workflow": "Lint",
+                    "status": "PASS",
+                    "url": "https://github.com/mzworthington/edge-dns/actions/4",
+                },
+                {
+                    "repo": "mzworthington/broken",
+                    "workflow": "CI",
+                    "status": "FAIL",
+                    "url": "https://github.com/mzworthington/broken/actions/5",
+                },
+                {
+                    "repo": "mzworthington/broken",
+                    "workflow": "Deploy",
+                    "status": "WAITING",
+                    "url": "https://github.com/mzworthington/broken/actions/6",
+                },
+            ],
+        },
+        dashboard_url="https://monitor.mzworthington.co.uk",
+    )
+    lines = text.splitlines()
+    archlens_line = next(line for line in lines if line.startswith("archlens | "))
+    edge_dns_line = next(line for line in lines if line.startswith("edge-dns | "))
+    broken_line = next(line for line in lines if line.startswith("broken | "))
+
+    assert "color=yellow" in archlens_line
+    assert "sfcolor=yellow" in archlens_line
+    assert "sfimage=clock.fill" in archlens_line
+
+    assert "color=yellow" in edge_dns_line
+    assert "sfcolor=yellow" in edge_dns_line
+    assert "sfimage=arrow.triangle.2.circlepath" in edge_dns_line
+
+    assert "color=red" in broken_line
+
+
