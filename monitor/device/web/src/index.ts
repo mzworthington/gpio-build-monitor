@@ -408,6 +408,14 @@ export default {
       return response;
     }
 
+    if (url.pathname === '/monitor.js') {
+      const asset = await env.ASSETS.fetch(request);
+      if (!asset.ok) return asset;
+      const headers = new Headers(asset.headers);
+      headers.set('cache-control', 'no-cache');
+      return new Response(asset.body, { status: asset.status, headers });
+    }
+
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;

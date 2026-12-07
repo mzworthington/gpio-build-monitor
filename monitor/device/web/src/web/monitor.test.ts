@@ -230,4 +230,16 @@ describe('registerMonitor', () => {
     );
     expect(page.siteUrl(undefined)).toBe('');
   });
+
+  it('exposes statusLabel for workflow and issue statuses', () => {
+    const alpine = { data: vi.fn() };
+    registerMonitor(alpine);
+    const factory = alpine.data.mock.calls.at(-1)?.[1] as () => {
+      statusLabel: (status: string) => string;
+    };
+    const page = factory();
+    expect(page.statusLabel('PASS')).toBe('Passing');
+    expect(page.statusLabel('FAIL')).toBe('Needs attention');
+    expect(page.statusLabel('RUNNING')).toBe('Running');
+  });
 });
