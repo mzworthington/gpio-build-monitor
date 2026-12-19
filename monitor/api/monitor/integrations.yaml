@@ -57,11 +57,11 @@ integrations:
     branch: main
     label: Personal Site
     site: mzworthington.co.uk
-  - repo: thameslink-ticker
+  - repo: ticker
     type: GITHUB
     username: mzworthington
     branch: main
-    label: Thameslink ticker
+    label: Ticker
     site: thameslink-ticker.mzworthington.co.uk/api
   - repo: yusur
     type: GITHUB
