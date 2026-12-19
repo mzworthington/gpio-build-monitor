@@ -2,6 +2,49 @@
 
 <!-- version list -->
 
+## v0.33.0 (2026-12-19)
+
+### Bug Fixes
+
+- **agents**: Keep the handshake to project notes
+  ([`26bd12f`](https://github.com/mzworthington/gpio-build-monitor/commit/26bd12f0269c65ea4e79b01f2364c21d0f6f8dfe))
+
+- **menu-bar**: Show yellow status for repos with in-progress workflows
+  ([`49cc85c`](https://github.com/mzworthington/gpio-build-monitor/commit/49cc85ca4f3ec327f1142c9229ebef9402c02451))
+
+- **web**: Revalidate monitor.js to prevent stale Alpine bundle mismatches
+  ([`132e20a`](https://github.com/mzworthington/gpio-build-monitor/commit/132e20a4b343fb4b1a095f64f80fd900ad115dec))
+
+### Chores
+
+- **deps**: Bump the npm-minor-patch group
+  ([#105](https://github.com/mzworthington/gpio-build-monitor/pull/105),
+  [`dbf189b`](https://github.com/mzworthington/gpio-build-monitor/commit/dbf189b793ed7aecbc5957207130c4e3c784d6bf))
+
+- **deps**: Bump the npm-minor-patch group
+  ([#104](https://github.com/mzworthington/gpio-build-monitor/pull/104),
+  [`0875b07`](https://github.com/mzworthington/gpio-build-monitor/commit/0875b0795b53f1616c35ac5b0de693dffb12aac0))
+
+### Continuous Integration
+
+- **hooks**: Check conventional subject before the slow pre-commit gate
+  ([`1c6bac4`](https://github.com/mzworthington/gpio-build-monitor/commit/1c6bac4396d5446d9ca2ceeac6130d68120be814))
+
+### Features
+
+- Ticker rename
+  ([`5fb188e`](https://github.com/mzworthington/gpio-build-monitor/commit/5fb188ee4ca772b94745686a3a7621918267c1bb))
+
+- Ticker rename
+  ([`bee0660`](https://github.com/mzworthington/gpio-build-monitor/commit/bee0660d89243cd75648a0204315e5efda0dfdc2))
+
+- Ticker rename
+  ([`f0d51f3`](https://github.com/mzworthington/gpio-build-monitor/commit/f0d51f3250aee829ceb0f09fce835164febf4c5b))
+
+- Ticker rename
+  ([`043c14f`](https://github.com/mzworthington/gpio-build-monitor/commit/043c14fa7d2dbe4667096510702b0c8a7e50e0ca))
+
+
 ## v0.32.2 (2026-12-06)
 
 ### Bug Fixes
