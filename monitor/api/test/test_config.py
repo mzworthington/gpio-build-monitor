@@ -32,7 +32,7 @@ def test_worker_monitor_config_from_raw_maps_github_integrations():
                 {
                     "type": "GITHUB",
                     "username": "mzworthington",
-                    "repo": "Thameslink-Ticker",
+                    "repo": "ticker",
                     "branch": "main",
                 },
                 {
