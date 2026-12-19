@@ -19,7 +19,7 @@ def test_tracked_integrations_yaml_feeds_worker_monitor_config():
     repos = {item["repo"] for item in config["integrations"]}
 
     assert config["poll_in_seconds"] == 60
-    assert "thameslink-ticker" in repos
+    assert "ticker" in repos
     assert "gpio-build-monitor" in repos
     assert "your-repo" not in repos
 
@@ -53,7 +53,7 @@ def test_worker_monitor_config_from_raw_maps_github_integrations():
             {
                 "type": "GITHUB",
                 "username": "mzworthington",
-                "repo": "Thameslink-Ticker",
+                "repo": "Ticker",
                 "branch": "main",
             },
             {"type": "CIRCLECI", "username": "org", "repo": "svc"},
