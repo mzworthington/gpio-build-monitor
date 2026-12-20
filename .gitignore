@@ -2,7 +2,10 @@
 __pycache__/
 *.py[cod]
 *$py.class
-.waykit/
+.waykit/handover/
+.waykit/tdd-guard/
+.waykit/hooks/
+.waykit/loops-state.yaml
 
 # C extensions
 *.so
@@ -179,5 +182,3 @@ infra/cloudflare/Pulumi.*.yaml
 **/*.bak.*
 # Waykit session MCP profile name (names only)
 .wk-mcp-profile.stamp
-
-.waykit/
