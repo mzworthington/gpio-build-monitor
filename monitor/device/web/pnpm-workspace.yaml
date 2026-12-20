@@ -22,4 +22,6 @@ overrides:
   sharp: 0.35.5
   # launch-editor command injection fixed in vite 8.2.4
   # (GHSA-587h-7wmj-h5pm, GHSA-r825-w8mm-5pxw, GHSA-698v-4r3x-3vcv).
-  vite: '>=8.2.4'
+  # GHSA-p4f5-76q4-ffq7 / CVE-2026-140097: network-exposed Vite dev server RCE;
+  # patched in 8.3.7 (Dependabot alert 187). Stay on the 8.3 line.
+  vite: '>=8.3.7 <8.4.0'
