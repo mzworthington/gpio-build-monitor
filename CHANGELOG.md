@@ -2,6 +2,45 @@
 
 <!-- version list -->
 
+## v0.33.1 (2026-12-20)
+
+### Bug Fixes
+
+- **deps**: Pin vite past the network-exposed dev server RCE
+  ([`883f9e5`](https://github.com/mzworthington/gpio-build-monitor/commit/883f9e5f25f47fe1df52471923f789efd40b449f))
+
+### Chores
+
+- **deps**: Bump the npm-minor-patch group
+  ([#110](https://github.com/mzworthington/gpio-build-monitor/pull/110),
+  [`b5ac486`](https://github.com/mzworthington/gpio-build-monitor/commit/b5ac48673e4ef051955be2c38171a6d2a1d431f6))
+
+- **deps**: Bump the npm-minor-patch group
+  ([#109](https://github.com/mzworthington/gpio-build-monitor/pull/109),
+  [`ef08c92`](https://github.com/mzworthington/gpio-build-monitor/commit/ef08c9260f672bfe13645a51f50aa589307ffbcd))
+
+- **deps**: Update pyyaml requirement from <7,>=6.0.4 to >=6.0.5,<7
+  ([#107](https://github.com/mzworthington/gpio-build-monitor/pull/107),
+  [`5e5a934`](https://github.com/mzworthington/gpio-build-monitor/commit/5e5a934a98970292eca4e2ab654a53c7eb652c4c))
+
+- **deps**: Update typer requirement from >=0.29.3 to >=0.29.4
+  ([#106](https://github.com/mzworthington/gpio-build-monitor/pull/106),
+  [`47789a1`](https://github.com/mzworthington/gpio-build-monitor/commit/47789a1ad966a1d4fd9352dde99a402b0bed1849))
+
+- **deps-dev**: Bump @cloudflare/workers-types
+  ([#111](https://github.com/mzworthington/gpio-build-monitor/pull/111),
+  [`ff5a858`](https://github.com/mzworthington/gpio-build-monitor/commit/ff5a8585f809023a048f4ac39a601ba517fc9f9a))
+
+- **deps-dev**: Update ruff requirement from >=0.17.6 to >=0.17.7
+  ([#108](https://github.com/mzworthington/gpio-build-monitor/pull/108),
+  [`568b5c8`](https://github.com/mzworthington/gpio-build-monitor/commit/568b5c85e01376e53008e17af6cd3b7810f4670a))
+
+### Continuous Integration
+
+- Auto-merge Dependabot development dependency PRs
+  ([`0708d02`](https://github.com/mzworthington/gpio-build-monitor/commit/0708d0251de19fb0655f0e5ef1f6ad48cf636e59))
+
+
 ## v0.33.0 (2026-12-19)
 
 ### Bug Fixes
