@@ -13,16 +13,16 @@
         "test": "vitest run"
     },
     "devDependencies": {
-        "@cloudflare/workers-types": "5.20261208.1",
+        "@cloudflare/workers-types": "5.20261214.1",
         "esbuild": "^0.28.2",
         "typescript": "7.0.2",
         "vitest": "5.1.2",
-        "wrangler": "4.172.1"
+        "wrangler": "4.175.0"
     },
     "dependencies": {
         "@block65/webcrypto-web-push": "2.0.0",
         "@modelcontextprotocol/server": "2.5.0",
-        "agents": "^0.35.1",
+        "agents": "^0.37.0",
         "alpinejs": "^3.17.6",
         "zod": "^4.6.7"
     }
