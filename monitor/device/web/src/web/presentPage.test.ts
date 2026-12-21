@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   collectOpenFindings,
   collectOpenPulls,
+  collectPolicySkips,
   findingCardClass,
   findingGroupRepoLabel,
   openFindingKey,
@@ -188,6 +189,36 @@ describe('open glances', () => {
       'CodeQL:critical',
       'Dependabot:high',
     ]);
+  });
+
+  it('keeps a Sonar Actions SHA pin out of the review queue', () => {
+    const withSkip = repos.map((entry) => {
+      if (entry.repo !== 'acme/web' || !entry.security) return entry;
+      return {
+        ...entry,
+        security: {
+          ...entry.security,
+          count: entry.security.count + 1,
+          sonar: {
+            count: 1,
+            url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&resolved=false',
+            items: [
+              {
+                number: 0,
+                key: 'sha-pin',
+                rule: 'githubactions:S7637',
+                title: 'Use full commit SHA hash for this dependency.',
+                severity: 'medium',
+                url: 'https://sonarcloud.io/project/issues?id=mzworthington_web&open=sha-pin',
+                state: 'OPEN',
+              },
+            ],
+          },
+        },
+      };
+    });
+    expect(collectOpenFindings(withSkip).some((item) => item.rule === 'githubactions:S7637')).toBe(false);
+    expect(collectPolicySkips(withSkip).map((item) => item.rule)).toEqual(['githubactions:S7637']);
   });
 
   it('lists a SonarCloud issue with the other open findings', () => {
