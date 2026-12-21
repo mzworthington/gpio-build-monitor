@@ -30,6 +30,9 @@ jobs:
       - name: Verify
         uses: mzworthington/dotfiles/.github/actions/python-mise-verify@main
 
+      - name: Pipeline scripts
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
   release:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
