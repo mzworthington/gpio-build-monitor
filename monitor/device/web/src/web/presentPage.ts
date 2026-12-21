@@ -218,6 +218,13 @@ export function taggedSecurityItems(security: SecurityFindings | null | undefine
   ];
 }
 
+export function isPolicySkipFinding(finding: { rule?: string; title?: string }): boolean {
+  if (finding.rule === 'githubactions:S7637') {
+    return true;
+  }
+  return /full commit SHA hash/i.test(finding.title ?? '');
+}
+
 export function normalizeSeverity(severity: string | null | undefined): string {
   const value = String(severity || '').toLowerCase();
   return (SEVERITY_RANK as readonly string[]).includes(value) ? value : 'open';
@@ -248,9 +255,12 @@ export function securityChipClass(security: SecurityFindings | null | undefined)
   if ((security.count || 0) <= 0) {
     return 'chip chip-find-ok';
   }
-  const items = taggedSecurityItems(security);
+  const items = taggedSecurityItems(security).filter((item) => !isPolicySkipFinding(item));
   const worst = worstSeverity(items);
-  if (worst === 'critical' || worst === 'high' || items.length === 0) {
+  if (items.length === 0) {
+    return 'chip chip-find-ok';
+  }
+  if (worst === 'critical' || worst === 'high') {
     return 'chip chip-find-hot';
   }
   if (worst === 'medium' || worst === 'open' || worst == null) {
@@ -344,23 +354,34 @@ function pickWorstSeverity(items: OpenFindingOccurrence[]): string | null {
   }, items[0]?.severity ?? null);
 }
 
-export function collectOpenFindings(repos: RepoSummary[]): OpenFindingGlance[] {
-  const groups = new Map<string, OpenFindingOccurrence[]>();
+function occurrencesFor(
+  repos: RepoSummary[],
+  include: (item: TaggedFinding) => boolean,
+): OpenFindingOccurrence[] {
+  const occurrences: OpenFindingOccurrence[] = [];
   for (const entry of repos) {
     for (const item of taggedSecurityItems(entry.security)) {
-      const occurrence: OpenFindingOccurrence = {
+      if (!include(item)) continue;
+      occurrences.push({
         ...item,
         repo: entry.repo,
         org: entry.org,
         name: entry.name,
-      };
-      const key = findingGroupKey(occurrence);
-      const bucket = groups.get(key);
-      if (bucket) {
-        bucket.push(occurrence);
-      } else {
-        groups.set(key, [occurrence]);
-      }
+      });
+    }
+  }
+  return occurrences;
+}
+
+function groupOccurrences(items: OpenFindingOccurrence[]): OpenFindingGlance[] {
+  const groups = new Map<string, OpenFindingOccurrence[]>();
+  for (const occurrence of items) {
+    const key = findingGroupKey(occurrence);
+    const bucket = groups.get(key);
+    if (bucket) {
+      bucket.push(occurrence);
+    } else {
+      groups.set(key, [occurrence]);
     }
   }
 
@@ -398,4 +419,12 @@ export function collectOpenFindings(repos: RepoSummary[]): OpenFindingGlance[] {
     }
     return a.repo.localeCompare(b.repo);
   });
+}
+
+export function collectOpenFindings(repos: RepoSummary[]): OpenFindingGlance[] {
+  return groupOccurrences(occurrencesFor(repos, (item) => !isPolicySkipFinding(item)));
+}
+
+export function collectPolicySkips(repos: RepoSummary[]): OpenFindingGlance[] {
+  return groupOccurrences(occurrencesFor(repos, (item) => isPolicySkipFinding(item)));
 }

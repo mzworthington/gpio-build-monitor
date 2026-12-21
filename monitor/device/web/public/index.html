@@ -306,6 +306,53 @@
       </ul>
       </details>
     </section>
+
+    <section
+      id="policy-skips"
+      class="open-board"
+      aria-label="Policy skip findings"
+      x-cloak
+      x-show="policySkips().length"
+    >
+      <details class="open-fold">
+        <summary class="issues-head open-summary">
+          <span class="repo-chevron" aria-hidden="true"></span>
+          <h2>Policy skips</h2>
+          <p class="issue-count" x-text="policySkips().length + ' skipped'"></p>
+        </summary>
+        <ul class="open-panel">
+          <template x-for="finding in policySkips()" :key="openFindingKey(finding)">
+            <li :class="findingCardClass(finding.severity, finding.isGroup)">
+              <a
+                x-show="finding.url"
+                :href="finding.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="issue-repo">
+                  <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
+                  <span class="issue-name" x-text="finding.name"></span>
+                  <span class="issue-org" x-text="' · ' + finding.source"></span>
+                </span>
+                <span class="glance-title" x-text="finding.title"></span>
+                <span class="chip" x-text="itemStatus('security', finding)"></span>
+              </a>
+              <template x-if="!finding.url">
+                <span>
+                  <span class="issue-repo">
+                    <span class="issue-org" x-show="finding.org" x-text="finding.org"></span>
+                    <span class="issue-name" x-text="finding.name"></span>
+                    <span class="issue-org" x-text="' · ' + finding.source"></span>
+                  </span>
+                  <span class="glance-title" x-text="finding.title"></span>
+                  <span class="chip" x-text="itemStatus('security', finding)"></span>
+                </span>
+              </template>
+            </li>
+          </template>
+        </ul>
+      </details>
+    </section>
     
     <section id="repos" class="repos" aria-label="Watched repositories" x-cloak x-show="repos.length">
       <div class="repos-head">
@@ -347,7 +394,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     :title="'Open security findings for ' + entry.repo"
-                    :aria-label="(entry.security ? entry.security.count : 0) + ' security findings for ' + entry.repo"
+                    :aria-label="securityLabel(entry) + ' for ' + entry.repo"
                     x-text="securityLabel(entry)"
                     @click.stop
                   ></a>
@@ -439,6 +486,32 @@
                 <p class="repo-section-label">Findings</p>
                 <ul class="glance-list">
                 <template x-for="finding in securityItems(entry)" :key="repoFindingKey(finding)">
+                  <li :class="findingRowClass(finding.severity)">
+                    <a
+                      x-show="finding.url"
+                      :href="finding.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span class="glance-kicker" x-text="finding.source"></span>
+                      <span class="glance-title" x-text="finding.title"></span>
+                      <span class="chip" x-text="itemStatus('security', finding)"></span>
+                    </a>
+                    <template x-if="!finding.url">
+                      <span>
+                        <span class="glance-kicker" x-text="finding.source"></span>
+                        <span class="glance-title" x-text="finding.title"></span>
+                        <span class="chip" x-text="itemStatus('security', finding)"></span>
+                      </span>
+                    </template>
+                  </li>
+                </template>
+                </ul>
+              </div>
+              <div class="repo-section" x-show="policySkipItems(entry).length">
+                <p class="repo-section-label">Policy skips</p>
+                <ul class="glance-list">
+                <template x-for="finding in policySkipItems(entry)" :key="repoFindingKey(finding)">
                   <li :class="findingRowClass(finding.severity)">
                     <a
                       x-show="finding.url"

@@ -2,6 +2,7 @@ import { statusLabel, type BuildDetail, type PullRequestItem, type RepoMeta, typ
 import {
   collectOpenFindings,
   collectOpenPulls,
+  collectPolicySkips,
   findingCardClass,
   findingGroupRepoLabel,
   findingRowClass,
@@ -17,6 +18,7 @@ import {
   splitRepo,
   summarizeRepos,
   taggedSecurityItems,
+  isPolicySkipFinding,
   type LightMode,
   type OpenFindingGlance,
   type OpenPullGlance,
@@ -69,8 +71,10 @@ export type MonitorPage = {
   securityChipClass: (entry: RepoSummary) => string;
   prItems: (entry: RepoSummary) => PullRequestItem[];
   securityItems: (entry: RepoSummary) => TaggedFinding[];
+  policySkipItems: (entry: RepoSummary) => TaggedFinding[];
   openPulls: () => OpenPullGlance[];
   openFindings: () => OpenFindingGlance[];
+  policySkips: () => OpenFindingGlance[];
   openPullKey: (pull: { repo: string; number: number }) => string;
   openFindingKey: (finding: {
     repo: string;
@@ -250,7 +254,7 @@ export function registerMonitor(alpine: AlpineHost): void {
       return `${count} PR${count === 1 ? '' : 's'}`;
     },
     securityLabel(entry: RepoSummary) {
-      const count = entry.security?.count ?? 0;
+      const count = taggedSecurityItems(entry.security).filter((item) => !isPolicySkipFinding(item)).length;
       return `${count} finding${count === 1 ? '' : 's'}`;
     },
     prChipClass(entry: RepoSummary) {
@@ -263,13 +267,19 @@ export function registerMonitor(alpine: AlpineHost): void {
       return entry.pull_requests?.items ?? [];
     },
     securityItems(entry: RepoSummary) {
-      return taggedSecurityItems(entry.security);
+      return taggedSecurityItems(entry.security).filter((item) => !isPolicySkipFinding(item));
+    },
+    policySkipItems(entry: RepoSummary) {
+      return taggedSecurityItems(entry.security).filter((item) => isPolicySkipFinding(item));
     },
     openPulls(this: MonitorPage) {
       return collectOpenPulls(this.repos);
     },
     openFindings(this: MonitorPage) {
       return collectOpenFindings(this.repos);
+    },
+    policySkips(this: MonitorPage) {
+      return collectPolicySkips(this.repos);
     },
     openPullKey,
     openFindingKey,

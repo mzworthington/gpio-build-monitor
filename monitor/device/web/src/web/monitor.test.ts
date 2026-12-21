@@ -164,6 +164,88 @@ describe('registerMonitor', () => {
     expect(page.openFindings().map((item) => item.source)).toEqual(['Dependabot']);
   });
 
+  it('leaves a Sonar Actions SHA pin out of the to-review count', () => {
+    const alpine = { data: vi.fn() };
+    registerMonitor(alpine);
+    const factory = alpine.data.mock.calls[0]?.[1] as () => {
+      openCount: () => number;
+      openFindings: () => Array<{ source: string; title: string }>;
+      policySkips: () => Array<{ rule?: string }>;
+      applySnapshot: (snapshot: {
+        status: string;
+        is_running: boolean;
+        fetching: boolean;
+        builds: Array<{
+          repo: string;
+          workflow: string;
+          status: string;
+          url: string;
+          security: {
+            count: number;
+            url: string;
+            vulnerabilities: { count: number; url: string; items: [] };
+            codeql: { count: number; url: string; items: [] };
+            sonar: {
+              count: number;
+              url: string;
+              items: Array<{
+                number: number;
+                key: string;
+                rule: string;
+                title: string;
+                severity: string;
+                url: string;
+                state: string;
+              }>;
+            };
+          };
+        }>;
+      }) => unknown;
+    };
+    const page = factory();
+    page.applySnapshot({
+      status: 'PASS',
+      is_running: false,
+      fetching: false,
+      builds: [
+        {
+          repo: 'mzworthington/waykit',
+          workflow: 'CI',
+          status: 'PASS',
+          url: 'https://example.com/ci',
+          security: {
+            count: 1,
+            url: 'https://sonarcloud.io/project/issues?id=mzworthington_waykit&resolved=false',
+            vulnerabilities: {
+              count: 0,
+              url: 'https://github.com/mzworthington/waykit/security/dependabot',
+              items: [],
+            },
+            codeql: { count: 0, url: 'https://github.com/mzworthington/waykit/security/code-scanning', items: [] },
+            sonar: {
+              count: 1,
+              url: 'https://sonarcloud.io/project/issues?id=mzworthington_waykit&resolved=false',
+              items: [
+                {
+                  number: 0,
+                  key: 'sha-pin',
+                  rule: 'githubactions:S7637',
+                  title: 'Use full commit SHA hash for this dependency.',
+                  severity: 'medium',
+                  url: 'https://sonarcloud.io/project/issues?id=mzworthington_waykit&open=sha-pin',
+                  state: 'OPEN',
+                },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    expect(page.openCount()).toBe(0);
+    expect(page.openFindings()).toEqual([]);
+    expect(page.policySkips().map((item) => item.rule)).toEqual(['githubactions:S7637']);
+  });
+
   it('keeps watched repos collapsed until the operator opens one', () => {
     const alpine = { data: vi.fn() };
     registerMonitor(alpine);
