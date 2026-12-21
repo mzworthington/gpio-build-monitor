@@ -2,6 +2,34 @@
 
 <!-- version list -->
 
+## v0.34.0 (2026-12-21)
+
+### Chores
+
+- Ignore backup files
+  ([`e2738e0`](https://github.com/mzworthington/gpio-build-monitor/commit/e2738e0c7e1f50e3da59b5f2485cf1d97de2f8b8))
+
+- Wk mcp update
+  ([`62ecb39`](https://github.com/mzworthington/gpio-build-monitor/commit/62ecb39504332e3943fe753f7927b5a199877dc2))
+
+- **deps**: Bump the npm-prod-minor-patch group
+  ([#115](https://github.com/mzworthington/gpio-build-monitor/pull/115),
+  [`ce2f385`](https://github.com/mzworthington/gpio-build-monitor/commit/ce2f385665b3b89bff9520dd02a34be618db3533))
+
+- **deps-dev**: Update ruff requirement from >=0.17.7 to >=0.17.8
+  ([#113](https://github.com/mzworthington/gpio-build-monitor/pull/113),
+  [`89ec293`](https://github.com/mzworthington/gpio-build-monitor/commit/89ec2932d1855808413205fe80d5fe9b7adc76b9))
+
+### Features
+
+- **loops**: Track quality-loop DSL and ignore session state
+  ([`6dac7f5`](https://github.com/mzworthington/gpio-build-monitor/commit/6dac7f57cdfd5121708bacdd2d744897b06d641b))
+
+- **monitor**: Keep SHA-pin findings out of review
+  ([#112](https://github.com/mzworthington/gpio-build-monitor/pull/112),
+  [`5345fb8`](https://github.com/mzworthington/gpio-build-monitor/commit/5345fb8fd545be97714c7148dc54888a02636aea))
+
+
 ## v0.33.1 (2026-12-20)
 
 ### Bug Fixes
