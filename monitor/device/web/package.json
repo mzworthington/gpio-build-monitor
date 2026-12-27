@@ -22,7 +22,7 @@
     "dependencies": {
         "@block65/webcrypto-web-push": "2.0.0",
         "@modelcontextprotocol/server": "2.6.0",
-        "agents": "^0.37.1",
+        "agents": "^0.38.1",
         "alpinejs": "^3.17.6",
         "zod": "^4.6.7"
     }
