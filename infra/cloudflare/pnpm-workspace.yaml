@@ -15,9 +15,8 @@ overrides:
   ip-address: '>=10.7.4'
   # GHSA-ghv9-86vm-4v8m / CVE-2026-137199: Windows batch arg injection
   cross-spawn: 7.1.2
-  # @pulumi/pulumi still pins js-yaml 4.3.1; 4.3.2 counts empty merge
-  # sources against maxTotalMergeKeys (GHSA-2883-xcg3-v3hh).
-  js-yaml: 4.3.2
+  # @pulumi/pulumi still pins js-yaml 4.3.1; 4.3.3 patches GHSA-2xrw-5p2q-h55j.
+  js-yaml: 4.3.3
   # GHSA-3g3m-2fjr-6pw4: an aborted glob walk kept reading the filesystem.
   "glob@>=9.0.0 <14.0.2": 14.0.3
   # GHSA-g3hv-75wg-m249: minimatch 10 has no in-range patch. Parents still declare ^10.
