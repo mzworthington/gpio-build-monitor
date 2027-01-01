@@ -2,6 +2,40 @@
 
 <!-- version list -->
 
+## v0.34.1 (2027-01-01)
+
+### Bug Fixes
+
+- **deps**: Override @grpc/grpc-js to 1.14.6
+  ([`be986fa`](https://github.com/mzworthington/gpio-build-monitor/commit/be986fa2c53cb4148826a57d4f4d2e1625f7dd3b))
+
+### Chores
+
+- **deps**: Bump @pulumi/pulumi
+  ([#118](https://github.com/mzworthington/gpio-build-monitor/pull/118),
+  [`3476cf9`](https://github.com/mzworthington/gpio-build-monitor/commit/3476cf94f443b971cb3303bee043a765bdda33c6))
+
+- **deps**: Bump agents ([#120](https://github.com/mzworthington/gpio-build-monitor/pull/120),
+  [`d4beaa8`](https://github.com/mzworthington/gpio-build-monitor/commit/d4beaa85d06720bc19eb4fa1ed84f3f40c7585c3))
+
+- **deps**: Update typer requirement from >=0.29.4 to >=0.29.5
+  ([#117](https://github.com/mzworthington/gpio-build-monitor/pull/117),
+  [`4066924`](https://github.com/mzworthington/gpio-build-monitor/commit/4066924950df0811cd7bf16c71cdbec8e056facc))
+
+- **deps-dev**: Bump the npm-dev-minor-patch group across 1 directory with 2 updates
+  ([#121](https://github.com/mzworthington/gpio-build-monitor/pull/121),
+  [`69efe71`](https://github.com/mzworthington/gpio-build-monitor/commit/69efe71e0ebc1bfa3068bb0b3c9307dfb06a2e5d))
+
+- **deps-dev**: Bump the npm-dev-minor-patch group across 1 directory with 3 updates
+  ([#116](https://github.com/mzworthington/gpio-build-monitor/pull/116),
+  [`540af11`](https://github.com/mzworthington/gpio-build-monitor/commit/540af11e54b9c2480d61db513a93c61ac04e1e11))
+
+### Continuous Integration
+
+- Move Dependabot eligibility into a tested script
+  ([`3653bb7`](https://github.com/mzworthington/gpio-build-monitor/commit/3653bb7f67722f575be2a1936db06db049e7702b))
+
+
 ## v0.34.0 (2026-12-21)
 
 ### Chores
